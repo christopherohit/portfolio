@@ -49,12 +49,16 @@ export const ai4eFeature = {
     "A community-driven Vietnamese interactive learning platform created to make AI concepts intuitive by letting learners see models work in real time. Covers foundational ML, Computer Vision, NLP/Transformers, and Generative Models across 35+ live interactive visualizations and 91 structured topics.",
   liveUrl: "https://christopherohit.github.io/ai4e/",
   repoUrl: "https://github.com/christopherohit/ai4e",
-  metrics: ["35+ Interactive Visualizations", "91 Topics", "Astro + Native Viz"],
+  metrics: [
+    "35+ Interactive Visualizations",
+    "91 Topics",
+    "Astro + Native Viz"
+  ],
   bibtex: `@misc{huynh2026ai4e,
   title={AI4E: Interactive Visual Learning Platform for Artificial Intelligence},
   author={Huynh, Nhan T.},
   year={2026},
-  howpublished={\url{https://christopherohit.github.io/ai4e/}},
+  howpublished={\\url{https://christopherohit.github.io/ai4e/}},
   note={Open-source community knowledge initiative}
 }`
 };
