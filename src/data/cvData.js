@@ -20,33 +20,27 @@ export const profileData = {
 export const researchPillars = [
   {
     title: "Enterprise GenAI & POC Architecture",
-    detail:
-      "Designing scalable AI/ML architectures, benchmarking latency/cost trade-offs, and guiding client POCs to production at FPT Software."
+    detail: "Designing scalable AI/ML architectures, benchmarking latency/cost trade-offs, and guiding client POCs to production at FPT Software."
   },
   {
     title: "LLM Fine-Tuning & Evaluation",
-    detail:
-      "Controlled prompt experimentation, call reflection and compliance fine-tuning, and production monitoring for COLLIN EVO at Trusting Social."
+    detail: "Controlled prompt experimentation, call reflection and compliance fine-tuning, and production monitoring for COLLIN EVO at Trusting Social."
   },
   {
     title: "3DGS & Talking-Head Synthesis",
-    detail:
-      "Speech-driven digital humans combining tri-plane Collapse NeRF, temporal supervision, self-attention, and 3D Gaussian Splatting (MAPR 2026)."
+    detail: "Speech-driven digital humans combining tri-plane Collapse NeRF, temporal supervision, self-attention, and 3D Gaussian Splatting (MAPR 2026)."
   },
   {
     title: "Vision, Medical AI & Open Education",
-    detail:
-      "Automated car damage inspection (VehiDE), chest CT segmentation (SOMET '22), edge retail analytics (~369 stores), and open teaching via AI4E."
+    detail: "Automated car damage inspection (VehiDE), chest CT segmentation (SOMET '22), edge retail analytics (~369 stores), and open teaching via AI4E."
   }
 ];
 
 export const ai4eFeature = {
   id: "ai4e-platform",
   name: "AI4E — Học AI qua Trực quan hóa Tương tác",
-  subtitle:
-    "Open Community Knowledge Platform · Interactive AI / ML / 3DGS & LLM Explainers",
-  summary:
-    "A community-driven Vietnamese interactive learning platform created to make AI concepts intuitive by letting learners see models work in real time. Covers foundational ML, Computer Vision, NLP/Transformers, and Generative Models across 35+ live interactive visualizations and 91 structured topics.",
+  subtitle: "Open Community Knowledge Platform · Interactive AI / ML / 3DGS & LLM Explainers",
+  summary: "A community-driven Vietnamese interactive learning platform created to make AI concepts intuitive by letting learners see models work in real time. Covers foundational ML, Computer Vision, NLP/Transformers, and Generative Models across 35+ live interactive visualizations and 91 structured topics.",
   liveUrl: "https://christopherohit.github.io/ai4e/",
   repoUrl: "https://github.com/christopherohit/ai4e",
   metrics: [
@@ -173,30 +167,24 @@ export const awardsData = [
     title: "Best Paper Award - S.O.M.E.T Conference 2022",
     year: "2022",
     metric: "99.61% Accuracy · 80.43% Precision",
-    detail:
-      "Recognized at SOMET 2022 for an improved Attention U-Net model for COVID-19 lesion segmentation on chest CT imaging."
+    detail: "Recognized at SOMET 2022 for an improved Attention U-Net model for COVID-19 lesion segmentation on chest CT imaging."
   },
   {
     title: "Top 10 Products in AI Award 2022",
     year: "2022",
     metric: "97.69% Accuracy",
-    detail:
-      "Proposed a car-damage estimation method delivering automatic damage-area and repair-cost estimation for automotive insurance."
+    detail: "Proposed a car-damage estimation method delivering automatic damage-area and repair-cost estimation for automotive insurance."
   }
 ];
 
 export const publicationsData = [
   {
     id: "mapr2026",
-    title:
-      "Integrating Temporal Supervision and Self-Attention for Audio-Driven Head Synthesis",
-    authors:
-      "Nhan-Trong Huynh, Nguyen N. D. Tran, Tuan-Anh Huynh, Hien D. Nguyen",
-    venue:
-      "2026 International Conference on Multimedia Analysis and Pattern Recognition (MAPR), Aug 2026",
+    title: "Integrating Temporal Supervision and Self-Attention for Audio-Driven Head Synthesis",
+    authors: "Nhan-Trong Huynh, Nguyen N. D. Tran, Tuan-Anh Huynh, Hien D. Nguyen",
+    venue: "2026 International Conference on Multimedia Analysis and Pattern Recognition (MAPR), Aug 2026",
     image: "/images/teaser-talking-head.jpg",
-    summary:
-      "Combines temporal supervision and self-attention mechanisms for synchronized, natural audio-driven talking head synthesis with stable head motion dynamics.",
+    summary: "Combines temporal supervision and self-attention mechanisms for synchronized, natural audio-driven talking head synthesis with stable head motion dynamics.",
     links: [
       {
         label: "Code (Hybrid-3DGS)",
@@ -216,13 +204,11 @@ export const publicationsData = [
   },
   {
     id: "jit2024",
-    title:
-      "Powering AI-driven car damage identification based on the VeHIDE dataset",
+    title: "Powering AI-driven car damage identification based on the VeHIDE dataset",
     authors: "Nhan T. Huynh, Dung Hoang, Hien D. Nguyen",
     venue: "Journal of Information and Telecommunication, Jun 2024",
     image: "/images/teaser-car-damage.jpg",
-    summary:
-      "Benchmarks modern deep-learning detection and segmentation architectures on the VeHIDE vehicle damage dataset to power automated automotive insurance inspection.",
+    summary: "Benchmarks modern deep-learning detection and segmentation architectures on the VeHIDE vehicle damage dataset to power automated automotive insurance inspection.",
     links: [
       {
         label: "Paper (DOI)",
@@ -247,15 +233,11 @@ export const publicationsData = [
   },
   {
     id: "kse2023",
-    title:
-      "VehiDE Dataset: A new dataset for automatic vehicle damage detection in car insurance",
-    authors:
-      "Nhan T. Huynh, Nguyen N. D. Tran, Anh T. Huynh, Van-Dung Hoang, Hien D. Nguyen",
-    venue:
-      "2023 15th International Conference on Knowledge and Systems Engineering (IEEE KSE), Sep 2023",
+    title: "VehiDE Dataset: A new dataset for automatic vehicle damage detection in car insurance",
+    authors: "Nhan T. Huynh, Nguyen N. D. Tran, Anh T. Huynh, Van-Dung Hoang, Hien D. Nguyen",
+    venue: "2023 15th International Conference on Knowledge and Systems Engineering (IEEE KSE), Sep 2023",
     image: "/images/teaser-car-damage.jpg",
-    summary:
-      "Introduces VehiDE, a large-scale automotive damage dataset comprising 13,945 high-resolution images and 32,000+ annotations across 8 damage categories.",
+    summary: "Introduces VehiDE, a large-scale automotive damage dataset comprising 13,945 high-resolution images and 32,000+ annotations across 8 damage categories.",
     links: [
       {
         label: "Paper (DOI)",
@@ -276,15 +258,11 @@ export const publicationsData = [
   },
   {
     id: "somet2022",
-    title:
-      "Segmentation on chest CT imaging in COVID-19 based on the improved attention U-Net model",
-    authors:
-      "Nguyen N. D. Tran, Hien D. Nguyen, Nhan T. Huynh, Nha P. Tran, Linh V. Nguyen",
-    venue:
-      "SOMET 2022 (IOS Press FAIA Vol. 355, pp. 596-606) · Best Paper Award",
+    title: "Segmentation on chest CT imaging in COVID-19 based on the improved attention U-Net model",
+    authors: "Nguyen N. D. Tran, Hien D. Nguyen, Nhan T. Huynh, Nha P. Tran, Linh V. Nguyen",
+    venue: "SOMET 2022 (IOS Press FAIA Vol. 355, pp. 596-606) · Best Paper Award",
     image: "/images/teaser-covid-unet.jpg",
-    summary:
-      "Proposes an improved Attention U-Net model integrating multi-scale contextual pooling for COVID-19 lung lesion segmentation on chest CT scans (99.61% accuracy, 80.43% precision).",
+    summary: "Proposes an improved Attention U-Net model integrating multi-scale contextual pooling for COVID-19 lung lesion segmentation on chest CT scans (99.61% accuracy, 80.43% precision).",
     links: [
       {label: "Paper (DOI)", url: "https://doi.org/10.3233/FAIA220288"},
       {label: "IOS Press", url: "https://ebooks.iospress.nl/volumearticle/60837"},
@@ -311,8 +289,7 @@ export const projectsData = [
     category: "LLM & Education",
     tag: "Astro · Community Platform",
     image: "/images/teaser-cad-ocr.jpg",
-    description:
-      "Open community blog & interactive AI visualization platform featuring 35+ live explainers across ML, CV, Transformers, and 3DGS.",
+    description: "Open community blog & interactive AI visualization platform featuring 35+ live explainers across ML, CV, Transformers, and 3DGS.",
     repo: "https://github.com/christopherohit/ai4e",
     page: "https://christopherohit.github.io/ai4e/"
   },
@@ -321,8 +298,7 @@ export const projectsData = [
     category: "3DGS & Audio",
     tag: "3DGS · Talking Head",
     image: "/images/teaser-talking-head.jpg",
-    description:
-      "High-fidelity, speech-driven talking head synthesis free of visual artifacts using tri-plane encoding and 3D Gaussian Splatting.",
+    description: "High-fidelity, speech-driven talking head synthesis free of visual artifacts using tri-plane encoding and 3D Gaussian Splatting.",
     repo: "https://github.com/christopherohit/Hybrid-3DGS",
     page: "https://christopherohit.github.io/Hybrid-3DGS/"
   },
@@ -331,8 +307,7 @@ export const projectsData = [
     category: "Computer Vision",
     tag: "Computer Vision · YOLO",
     image: "/images/teaser-car-damage.jpg",
-    description:
-      "Automated vehicle damage detection pipeline with blur filtering, corner validation, YOLO detection, and FastAPI inference serving.",
+    description: "Automated vehicle damage detection pipeline with blur filtering, corner validation, YOLO detection, and FastAPI inference serving.",
     repo: "https://github.com/christopherohit/CarInspectionDamage",
     page: "https://christopherohit.github.io/CarInspectionDamage/"
   },
@@ -341,8 +316,7 @@ export const projectsData = [
     category: "Computer Vision",
     tag: "OCR · CAD · YOLOv10",
     image: "/images/teaser-cad-ocr.jpg",
-    description:
-      "OCR and geometric feature extraction pipeline for engineering CAD drawings combining YOLOv10, PaddleOCR, and PARSeq.",
+    description: "OCR and geometric feature extraction pipeline for engineering CAD drawings combining YOLOv10, PaddleOCR, and PARSeq.",
     repo: "https://github.com/christopherohit/OCR_Extract-Feature-CAD"
   },
   {
@@ -350,8 +324,7 @@ export const projectsData = [
     category: "Computer Vision",
     tag: "Medical AI · Attention U-Net",
     image: "/images/teaser-covid-unet.jpg",
-    description:
-      "Chest CT lung preprocessing, augmentation, and mask overlay utilities supporting Attention U-Net COVID-19 lesion segmentation.",
+    description: "Chest CT lung preprocessing, augmentation, and mask overlay utilities supporting Attention U-Net COVID-19 lesion segmentation.",
     repo: "https://github.com/christopherohit/unet-lung-segmentation"
   },
   {
@@ -359,8 +332,7 @@ export const projectsData = [
     category: "3DGS & Audio",
     tag: "Collapse NeRF · 3DGS",
     image: "/images/teaser-talking-head.jpg",
-    description:
-      "Hybrid approach combining Collapse NeRF and 3D Gaussian Splatting with emotion and audio conditioning for talking head rendering.",
+    description: "Hybrid approach combining Collapse NeRF and 3D Gaussian Splatting with emotion and audio conditioning for talking head rendering.",
     repo: "https://github.com/christopherohit/SyncFace",
     page: "https://christopherohit.github.io/SyncFace/"
   },
@@ -369,8 +341,7 @@ export const projectsData = [
     category: "Computer Vision",
     tag: "Retail CV · YOLOv9",
     image: "/images/teaser-car-damage.jpg",
-    description:
-      "Line-crossing object tracking and counting inference pipeline built with YOLOv9 and Shapely geometry.",
+    description: "Line-crossing object tracking and counting inference pipeline built with YOLOv9 and Shapely geometry.",
     repo: "https://github.com/christopherohit/Object-Counting-by-Line"
   },
   {
@@ -378,8 +349,7 @@ export const projectsData = [
     category: "3DGS & Audio",
     tag: "Speech · StyleTTS & HiFi-GAN",
     image: "/images/teaser-talking-head.jpg",
-    description:
-      "Neural text-to-speech and voice cloning pipeline built on StyleTTS and HiFi-GAN with CUDA/Docker workflows.",
+    description: "Neural text-to-speech and voice cloning pipeline built on StyleTTS and HiFi-GAN with CUDA/Docker workflows.",
     repo: "https://github.com/christopherohit/Voice-Clone-TTS"
   },
   {
@@ -387,8 +357,7 @@ export const projectsData = [
     category: "3DGS & Audio",
     tag: "Facial Motion · Reproducibility",
     image: "/images/teaser-talking-head.jpg",
-    description:
-      "Reproducible research landscape, benchmarks, and architecture notes for paired talking-head personalization.",
+    description: "Reproducible research landscape, benchmarks, and architecture notes for paired talking-head personalization.",
     repo: "https://github.com/christopherohit/pairtalk-research-landscape"
   }
 ];
