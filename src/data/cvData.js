@@ -1,19 +1,66 @@
 export const profileData = {
   name: "Nhan Huynh",
   handle: "Hendrichs (@christopherohit)",
-  role: "Senior Artificial Intelligence Engineer | AI Researcher",
+  role: "Senior Artificial Intelligence Engineer (POC Lead) | AI Researcher",
   affiliation: "FPT Software · M.S. Mathematics & Data Science, UIT VNU-HCM",
   location: "Ho Chi Minh City, Vietnam",
   email: "nhanht.18@grad.uit.edu.vn",
   linkedin: "https://www.linkedin.com/in/nhanht/",
   github: "https://github.com/christopherohit",
-  bio: "Senior AI Engineer (POC Lead) and AI Researcher with 6+ years of experience bridging enterprise Generative AI, LLM fine-tuning, and solution architecture with peer-reviewed computer vision and digital human synthesis research. Recipient of the SOMET 2022 Best Paper Award and Top 10 Products in AI Award 2022.",
+  avatar: "/images/avatar.jpg",
+  bio: "Senior Artificial Intelligence Engineer (POC Lead) and AI Researcher with 6+ years of experience turning Generative AI, LLM fine-tuning, 3D Gaussian Splatting, and Computer Vision research into scalable enterprise systems. Recipient of the SOMET 2022 Best Paper Award and Top 10 Products in AI Award 2022, and creator of AI4E.",
   highlights: [
     {label: "Peer-Reviewed Papers", value: "4"},
     {label: "SOMET 2022", value: "Best Paper"},
     {label: "AI Award 2022", value: "Top 10"},
-    {label: "AI / ML Experience", value: "6+ Years"}
+    {label: "Interactive AI4E", value: "35+ Viz"}
   ]
+};
+
+export const researchPillars = [
+  {
+    title: "Enterprise GenAI & POC Architecture",
+    detail:
+      "Designing scalable AI/ML architectures, benchmarking latency/cost trade-offs, and guiding client POCs to production at FPT Software."
+  },
+  {
+    title: "LLM Fine-Tuning & Evaluation",
+    detail:
+      "Controlled prompt experimentation, call reflection and compliance fine-tuning, and production monitoring for COLLIN EVO at Trusting Social."
+  },
+  {
+    title: "3DGS & Talking-Head Synthesis",
+    detail:
+      "Speech-driven digital humans combining tri-plane Collapse NeRF, temporal supervision, self-attention, and 3D Gaussian Splatting (MAPR 2026)."
+  },
+  {
+    title: "Vision, Medical AI & Open Education",
+    detail:
+      "Automated car damage inspection (VehiDE), chest CT segmentation (SOMET '22), edge retail analytics (~369 stores), and open teaching via AI4E."
+  }
+];
+
+export const ai4eFeature = {
+  id: "ai4e-platform",
+  name: "AI4E — Học AI qua Trực quan hóa Tương tác",
+  subtitle:
+    "Open Community Knowledge Platform · Interactive AI / ML / 3DGS & LLM Explainers",
+  summary:
+    "A community-driven Vietnamese interactive learning platform created to make AI concepts intuitive by letting learners see models work in real time. Covers foundational ML, Computer Vision, NLP/Transformers, and Generative Models across 35+ live interactive visualizations and 91 structured topics.",
+  liveUrl: "https://christopherohit.github.io/ai4e/",
+  repoUrl: "https://github.com/christopherohit/ai4e",
+  metrics: [
+    "35+ Interactive Visualizations",
+    "91 Topics",
+    "Astro + Native Viz"
+  ],
+  bibtex: `@misc{huynh2026ai4e,
+  title={AI4E: Interactive Visual Learning Platform for Artificial Intelligence},
+  author={Huynh, Nhan T.},
+  year={2026},
+  howpublished={\\url{https://christopherohit.github.io/ai4e/}},
+  note={Open-source community knowledge initiative}
+}`
 };
 
 export const educationData = [
@@ -22,14 +69,14 @@ export const educationData = [
     school: "University of Information Technology, VNU-HCM",
     period: "Jul 2023 - Dec 2025",
     location: "Ho Chi Minh City",
-    note: "Graduate research in deep learning, computer vision, and generative multimodal synthesis."
+    note: "Graduate research in deep learning, computer vision, medical imaging, and generative multimodal synthesis."
   },
   {
     degree: "B.S., Information Technology (Minor: Computer Science)",
     school: "University of Transport and Communications",
     period: "Aug 2018 - May 2023",
     location: "Ho Chi Minh City",
-    note: "GPA: 3.0"
+    note: "GPA: 3.0 · Algorithms, software architecture, and applied machine learning."
   }
 ];
 
@@ -39,10 +86,16 @@ export const experienceData = [
     company: "FPT Software",
     period: "Jan 2026 - Present",
     location: "Asia (Remote)",
+    tags: [
+      "Solution Architecture",
+      "POC Leadership",
+      "GenAI",
+      "Production Delivery"
+    ],
     bullets: [
       "Lead end-to-end proof-of-concept projects for enterprise clients, from discovery and requirements analysis through technical delivery and stakeholder demonstrations.",
-      "Design scalable AI/ML and generative-AI solution architectures, defining model, data, infrastructure, integration, and deployment components around client constraints.",
-      "Benchmark alternatives and optimize accuracy, latency, cost, reliability, and resource efficiency to define practical paths from POC to production.",
+      "Design scalable AI/ML and generative-AI solution architectures around each client's business and technical constraints.",
+      "Benchmark alternatives and optimize accuracy, latency, cost, reliability, and resource efficiency from POC to production.",
       "Coordinate engineers across workstreams and communicate architectural trade-offs and technical plans to client stakeholders."
     ]
   },
@@ -51,11 +104,12 @@ export const experienceData = [
     company: "Trusting Social",
     period: "Sep 2024 - Jun 2026",
     location: "Ho Chi Minh City",
+    tags: ["LLMs", "Fine-Tuning", "Prompt Engineering", "Latency Optimization"],
     bullets: [
       "Designed advanced prompt-engineering strategies that improved the accuracy and reliability of the COLLIN EVO model.",
       "Fine-tuned LLMs for production tasks including call reflection and post-call compliance, improving output quality and consistency.",
       "Optimized end-to-end latency and operating cost while maintaining production performance and reliability.",
-      "Built production dashboards for call monitoring and analysis, and led controlled prompt-structure experiments driving team-wide gains."
+      "Built production dashboards for call monitoring and led controlled prompt-structure experiments driving team-wide gains."
     ]
   },
   {
@@ -63,11 +117,16 @@ export const experienceData = [
     company: "BnK Solutions",
     period: "Jan 2024 - Oct 2024",
     location: "Ho Chi Minh City",
+    tags: [
+      "Multimodal LLMs",
+      "Talking-Head Synthesis",
+      "Crowd Counting",
+      "Edge CV"
+    ],
     bullets: [
       "Developed a multimodal recommendation system using LLMs to learn from heterogeneous data sources.",
       "Advanced multilingual talking-head generation for synchronized, photorealistic audiovisual output.",
-      "Adapted computer-vision architectures for specialized crowd- and object-counting tasks in challenging environments.",
-      "Architected and deployed a real-time retail traffic-analysis service across approximately 369 stores for resource-constrained hardware."
+      "Adapted computer-vision architectures for specialized crowd- and object-counting tasks and deployed a real-time retail traffic-analysis service across ~369 stores."
     ]
   },
   {
@@ -75,6 +134,7 @@ export const experienceData = [
     company: "VTC Academy",
     period: "Jun 2023 - Dec 2023",
     location: "Ho Chi Minh City",
+    tags: ["Generative AI", "Stable Diffusion", "NLP APIs", "AI Curriculum"],
     bullets: [
       "Developed generative-AI applications including a customer-service Q&A chatbot, a Stable Diffusion image tool, and an automated photo-to-video workflow.",
       "Implemented NLP and generative-AI models and built APIs for data retrieval and production integration."
@@ -85,8 +145,9 @@ export const experienceData = [
     company: "VinBigData",
     period: "Jan 2023 - May 2023",
     location: "Hanoi City",
+    tags: ["Vingroup AI Program", "Deep Learning", "Data Science"],
     bullets: [
-      "Selected for the Vingroup AI Engineer Training Program, an intensive curriculum spanning core artificial-intelligence and data-science disciplines."
+      "Selected for the Vingroup AI Engineer Training Program spanning core artificial-intelligence and data-science disciplines."
     ]
   },
   {
@@ -94,10 +155,10 @@ export const experienceData = [
     company: "Ezin Insurtech",
     period: "Jan 2020 - Feb 2022",
     location: "Ho Chi Minh City",
+    tags: ["Computer Vision", "VehiDE", "PyTorch", "Server Deployment"],
     bullets: [
-      "Researched and developed deep-learning and machine-learning models for core insurtech business problems, translating research into production products.",
-      "Proposed end-to-end technical solutions, optimized DL/ML models for server-side deployment, and maintained repositories and APIs.",
-      "Progressed from Intern to AI Software Engineer to AI Researcher over the engagement."
+      "Researched and developed deep-learning and machine-learning models for core business problems, translating research into production products.",
+      "Proposed end-to-end solutions, optimized DL/ML models for server-side deployment, and progressed from Intern to AI Software Engineer to AI Researcher."
     ]
   }
 ];
@@ -106,14 +167,16 @@ export const awardsData = [
   {
     title: "Best Paper Award - S.O.M.E.T Conference 2022",
     year: "2022",
+    metric: "99.61% Accuracy · 80.43% Precision",
     detail:
-      "Recognized at SOMET 2022 for an improved Attention U-Net model for COVID-19 lesion segmentation on chest CT imaging, achieving 99.61% accuracy and 80.43% precision."
+      "Recognized at SOMET 2022 for an improved Attention U-Net model for COVID-19 lesion segmentation on chest CT imaging."
   },
   {
     title: "Top 10 Products in AI Award 2022",
     year: "2022",
+    metric: "97.69% Accuracy",
     detail:
-      "Proposed a car-damage estimation method achieving 97.69% accuracy and delivered automatic damage-area and repair-cost estimation."
+      "Proposed a car-damage estimation method delivering automatic damage-area and repair-cost estimation for automotive insurance."
   }
 ];
 
@@ -218,10 +281,7 @@ export const publicationsData = [
     summary:
       "Proposes an improved Attention U-Net model integrating multi-scale contextual pooling for COVID-19 lung lesion segmentation on chest CT scans (99.61% accuracy, 80.43% precision).",
     links: [
-      {
-        label: "Paper (DOI)",
-        url: "https://doi.org/10.3233/FAIA220288"
-      },
+      {label: "Paper (DOI)", url: "https://doi.org/10.3233/FAIA220288"},
       {
         label: "IOS Press",
         url: "https://ebooks.iospress.nl/volumearticle/60837"
@@ -245,7 +305,18 @@ export const publicationsData = [
 
 export const projectsData = [
   {
+    name: "AI4E — Interactive AI Learning",
+    category: "LLM & Education",
+    tag: "Astro · Community Platform",
+    image: "/images/teaser-cad-ocr.jpg",
+    description:
+      "Open community blog & interactive AI visualization platform featuring 35+ live explainers across ML, CV, Transformers, and 3DGS.",
+    repo: "https://github.com/christopherohit/ai4e",
+    page: "https://christopherohit.github.io/ai4e/"
+  },
+  {
     name: "Hybrid-3DGS",
+    category: "3DGS & Audio",
     tag: "3DGS · Talking Head",
     image: "/images/teaser-talking-head.jpg",
     description:
@@ -255,6 +326,7 @@ export const projectsData = [
   },
   {
     name: "CarInspectionDamage",
+    category: "Computer Vision",
     tag: "Computer Vision · YOLO",
     image: "/images/teaser-car-damage.jpg",
     description:
@@ -264,6 +336,7 @@ export const projectsData = [
   },
   {
     name: "OCR_Extract-Feature-CAD",
+    category: "Computer Vision",
     tag: "OCR · CAD · YOLOv10",
     image: "/images/teaser-cad-ocr.jpg",
     description:
@@ -272,6 +345,7 @@ export const projectsData = [
   },
   {
     name: "unet-lung-segmentation",
+    category: "Computer Vision",
     tag: "Medical AI · Attention U-Net",
     image: "/images/teaser-covid-unet.jpg",
     description:
@@ -280,6 +354,7 @@ export const projectsData = [
   },
   {
     name: "SyncFace",
+    category: "3DGS & Audio",
     tag: "Collapse NeRF · 3DGS",
     image: "/images/teaser-talking-head.jpg",
     description:
@@ -289,11 +364,30 @@ export const projectsData = [
   },
   {
     name: "Object-Counting-by-Line",
+    category: "Computer Vision",
     tag: "Retail CV · YOLOv9",
     image: "/images/teaser-car-damage.jpg",
     description:
       "Line-crossing object tracking and counting inference pipeline built with YOLOv9 and Shapely geometry.",
     repo: "https://github.com/christopherohit/Object-Counting-by-Line"
+  },
+  {
+    name: "Voice-Clone-TTS",
+    category: "3DGS & Audio",
+    tag: "Speech · StyleTTS & HiFi-GAN",
+    image: "/images/teaser-talking-head.jpg",
+    description:
+      "Neural text-to-speech and voice cloning pipeline built on StyleTTS and HiFi-GAN with CUDA/Docker workflows.",
+    repo: "https://github.com/christopherohit/Voice-Clone-TTS"
+  },
+  {
+    name: "pairtalk-research-landscape",
+    category: "3DGS & Audio",
+    tag: "Facial Motion · Reproducibility",
+    image: "/images/teaser-talking-head.jpg",
+    description:
+      "Reproducible research landscape, benchmarks, and architecture notes for paired talking-head personalization.",
+    repo: "https://github.com/christopherohit/pairtalk-research-landscape"
   }
 ];
 
