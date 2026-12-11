@@ -1,163 +1,274 @@
-import React, {useState} from "react";
+import React, { useEffect, useState } from "react";
 import "./App.scss";
 import {
   profileData,
+  researchPillars,
+  ai4eFeature,
   educationData,
   experienceData,
   awardsData,
   publicationsData,
   projectsData,
-  skillsData
+  skillsData,
 } from "./data/cvData";
 
-function highlightAuthor(authors) {
-  const targets = ["Nhan-Trong Huynh", "Nhan T. Huynh"];
-  for (const target of targets) {
-    if (authors.includes(target)) {
-      const parts = authors.split(target);
-      return (
-        <>
-          {parts[0]}
-          <strong>{target}</strong>
-          {parts[1]}
-        </>
-      );
-    }
-  }
-  return authors;
-}
+const imgSrc = (relPath) => `${process.env.PUBLIC_URL || ""}${relPath}`;
+
+const THEMES = [
+  { id: "light", label: "Light" },
+  { id: "dark", label: "Dark" },
+  { id: "ocean", label: "Ocean" },
+];
+
+const PROJECT_CATEGORIES = [
+  "All",
+  "3DGS & Audio",
+  "Computer Vision",
+  "LLM & Education",
+];
 
 function App() {
-  const [openBibtex, setOpenBibtex] = useState(null);
-  const [copiedId, setCopiedId] = useState(null);
-
-  const toggleBibtex = id => {
-    setOpenBibtex(prev => (prev === id ? null : id));
-  };
-
-  const copyBibtex = (id, bibtex) => {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(bibtex);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("space-theme") || "light";
+    } catch {
+      return "light";
     }
-    setCopiedId(id);
-    setTimeout(() => setCopiedId(null), 1800);
+  });
+  const [openBibtex, setOpenBibtex] = useState({});
+  const [activeCategory, setActiveCategory] = useState("All");
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem("space-theme", theme);
+    } catch {
+      // Ignore storage failures in restricted contexts
+    }
+  }, [theme]);
+
+  const toggleBibtex = (id) => {
+    setOpenBibtex((prev) => ({ ...prev, [id]: !prev[id] }));
   };
+
+  const filteredProjects =
+    activeCategory === "All"
+      ? projectsData
+      : projectsData.filter((proj) => proj.category === activeCategory);
 
   return (
-    <div className="academic-page">
+    <div className="academic-site">
       <nav className="top-nav">
         <div className="nav-inner">
           <a className="nav-brand" href="#about">
             {profileData.name}
           </a>
-          <div className="nav-links">
-            <a href="#publications">Publications</a>
-            <a href="#projects">Projects</a>
-            <a href="#experience">Experience</a>
-            <a href="#awards">Awards</a>
-            <a href="#education">Education</a>
-            <a href="#skills">Skills</a>
+          <div className="nav-right">
+            <div className="nav-links">
+              <a href="#focus">Focus</a>
+              <a href="#ai4e">AI4E</a>
+              <a href="#publications">Publications</a>
+              <a href="#experience">Experience</a>
+              <a href="#projects">Projects</a>
+              <a href="#awards">Awards</a>
+              <a href="#education">Education</a>
+              <a href="#skills">Skills</a>
+            </div>
+            <div
+              className="theme-switcher"
+              role="group"
+              aria-label="Theme switcher"
+            >
+              {THEMES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  data-theme-choice={t.id}
+                  className={`theme-btn ${theme === t.id ? "is-active" : ""}`}
+                  onClick={() => setTheme(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </nav>
 
       <header id="about" className="hero-section">
-        <div className="hero-badge">{profileData.handle}</div>
-        <h1 className="hero-title">{profileData.name}</h1>
-        <p className="hero-role">{profileData.role}</p>
-        <p className="hero-affil">
-          {profileData.affiliation} · {profileData.location}
-        </p>
-        <p className="hero-bio">{profileData.bio}</p>
-        <div className="pill-row">
-          <a className="pill-btn" href={`mailto:${profileData.email}`}>
-            <i className="fas fa-envelope" aria-hidden="true" />
-            Email
-          </a>
-          <a
-            className="pill-btn"
-            href={profileData.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <i className="fab fa-linkedin" aria-hidden="true" />
-            LinkedIn
-          </a>
-          <a
-            className="pill-btn"
-            href={profileData.github}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <i className="fab fa-github" aria-hidden="true" />
-            GitHub
-          </a>
-          <a className="pill-btn" href="#publications">
-            <i className="fas fa-file-alt" aria-hidden="true" />
-            Publications
-          </a>
-        </div>
-        <div className="highlights-grid">
-          {profileData.highlights.map(item => (
-            <div className="highlight-card" key={item.label}>
-              <div className="highlight-value">{item.value}</div>
-              <div className="highlight-label">{item.label}</div>
+        <div className="container">
+          <div className="hero-grid">
+            <div className="hero-text">
+              <span className="handle-pill">{profileData.handle}</span>
+              <h1 className="hero-title">{profileData.name}</h1>
+              <p className="hero-subtitle">{profileData.role}</p>
+              <p className="hero-affiliation">
+                {profileData.affiliation} · {profileData.location}
+              </p>
+              <p className="hero-bio">{profileData.bio}</p>
+              <div className="pill-row">
+                <a className="pill-btn" href={`mailto:${profileData.email}`}>
+                  Email
+                </a>
+                <a
+                  className="pill-btn"
+                  href={profileData.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  className="pill-btn"
+                  href={profileData.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  GitHub
+                </a>
+                <a className="pill-btn secondary" href="#ai4e">
+                  AI4E Hub
+                </a>
+                <a className="pill-btn secondary" href="#publications">
+                  Publications
+                </a>
+              </div>
             </div>
-          ))}
+
+            <div className="hero-avatar-card">
+              <div className="avatar-frame">
+                <img
+                  src={imgSrc(profileData.avatar)}
+                  alt="Nhan Huynh portrait"
+                  className="avatar-img"
+                />
+              </div>
+              <p className="avatar-caption">
+                Senior AI Engineer · Ho Chi Minh City
+              </p>
+            </div>
+          </div>
+
+          <div className="metrics-row">
+            {profileData.highlights.map((item) => (
+              <div className="metric-box" key={item.label}>
+                <span className="metric-value">{item.value}</span>
+                <span className="metric-label">{item.label}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </header>
 
-      <section id="publications" className="section-band alt">
-        <div className="section-inner">
-          <h2 className="section-heading">Selected Publications</h2>
+      <section id="focus" className="section alt-bg">
+        <div className="container">
+          <h2 className="section-title">Research &amp; Engineering Focus</h2>
+          <div className="two-col-grid">
+            {researchPillars.map((pillar) => (
+              <article className="card" key={pillar.title}>
+                <h3>{pillar.title}</h3>
+                <p className="muted-text">{pillar.detail}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="ai4e" className="section">
+        <div className="container">
+          <h2 className="section-title">Community &amp; Knowledge Sharing</h2>
+          <article className="card ai4e-spotlight">
+            <div className="ai4e-header">
+              <div>
+                <span className="badge-year">Featured Open Initiative</span>
+                <h3>{ai4eFeature.name}</h3>
+                <p className="pub-venue">{ai4eFeature.subtitle}</p>
+              </div>
+              <div className="ai4e-metrics">
+                {ai4eFeature.metrics.map((m) => (
+                  <span className="skill-chip" key={m}>
+                    {m}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <p className="pub-summary">{ai4eFeature.summary}</p>
+            <div className="pub-actions">
+              <a
+                href={ai4eFeature.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pill-btn"
+              >
+                Visit AI4E Live
+              </a>
+              <a
+                href={ai4eFeature.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pill-btn secondary"
+              >
+                Source on GitHub
+              </a>
+              <button
+                type="button"
+                className="pill-btn secondary btn-toggle"
+                onClick={() => toggleBibtex(ai4eFeature.id)}
+              >
+                {openBibtex[ai4eFeature.id] ? "Hide Citation" : "Cite AI4E"}
+              </button>
+            </div>
+            {openBibtex[ai4eFeature.id] && (
+              <pre className="bibtex-box">
+                <code>{ai4eFeature.bibtex}</code>
+              </pre>
+            )}
+          </article>
+        </div>
+      </section>
+
+      <section id="publications" className="section alt-bg">
+        <div className="container">
+          <h2 className="section-title">Selected Publications</h2>
           <div className="pub-list">
-            {publicationsData.map(pub => (
-              <article className="pub-card" key={pub.id}>
+            {publicationsData.map((pub) => (
+              <article className="pub-item" key={pub.id}>
                 <div className="pub-thumb-wrap">
                   <img
-                    className="pub-thumb"
-                    src={`${process.env.PUBLIC_URL}${pub.image}`}
+                    src={imgSrc(pub.image)}
                     alt={pub.title}
+                    className="pub-thumb"
                   />
                 </div>
-                <div>
+                <div className="pub-body">
                   <h3 className="pub-title">{pub.title}</h3>
-                  <p className="pub-authors">{highlightAuthor(pub.authors)}</p>
+                  <p className="pub-authors">{pub.authors}</p>
                   <p className="pub-venue">{pub.venue}</p>
                   <p className="pub-summary">{pub.summary}</p>
-                  <div className="link-row">
-                    {pub.links.map(link => (
+                  <div className="pub-actions">
+                    {pub.links.map((link) => (
                       <a
-                        className="mini-btn"
                         key={link.label}
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
+                        className="mini-pill"
                       >
                         {link.label}
                       </a>
                     ))}
                     <button
                       type="button"
-                      className="mini-btn"
+                      className="mini-pill btn-toggle"
                       onClick={() => toggleBibtex(pub.id)}
                     >
-                      {openBibtex === pub.id ? "Hide BibTeX" : "BibTeX"}
+                      {openBibtex[pub.id] ? "Hide BibTeX" : "BibTeX"}
                     </button>
                   </div>
-                  {openBibtex === pub.id && (
-                    <div className="bibtex-box">
-                      <div className="bibtex-actions">
-                        <button
-                          type="button"
-                          className="mini-btn"
-                          onClick={() => copyBibtex(pub.id, pub.bibtex)}
-                        >
-                          {copiedId === pub.id ? "Copied!" : "Copy BibTeX"}
-                        </button>
-                      </div>
-                      <pre>{pub.bibtex}</pre>
-                    </div>
+                  {openBibtex[pub.id] && (
+                    <pre className="bibtex-box">
+                      <code>{pub.bibtex}</code>
+                    </pre>
                   )}
                 </div>
               </article>
@@ -166,74 +277,35 @@ function App() {
         </div>
       </section>
 
-      <section id="projects" className="section-band">
-        <div className="section-inner">
-          <h2 className="section-heading">
-            Selected Research &amp; Engineering Projects
-          </h2>
-          <div className="projects-grid">
-            {projectsData.map(proj => (
-              <article className="project-card" key={proj.name}>
-                <div className="project-img-box">
-                  <img
-                    className="project-img"
-                    src={`${process.env.PUBLIC_URL}${proj.image}`}
-                    alt={proj.name}
-                  />
-                </div>
-                <div className="project-body">
-                  <span className="project-tag">{proj.tag}</span>
-                  <h3 className="project-title">{proj.name}</h3>
-                  <p className="project-desc">{proj.description}</p>
-                  <div className="link-row">
-                    <a
-                      className="mini-btn"
-                      href={proj.repo}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      GitHub
-                    </a>
-                    {proj.page && (
-                      <a
-                        className="mini-btn"
-                        href={proj.page}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Project Page
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="experience" className="section-band alt">
-        <div className="section-inner">
-          <h2 className="section-heading">Industry Experience</h2>
-          <div className="timeline-list">
-            {experienceData.map(exp => (
+      <section id="experience" className="section">
+        <div className="container">
+          <h2 className="section-title">Work Experience</h2>
+          <div className="timeline">
+            {experienceData.map((exp) => (
               <article
-                className="timeline-card"
+                className="timeline-item card"
                 key={`${exp.company}-${exp.period}`}
               >
-                <div className="timeline-header">
+                <div className="exp-header">
                   <div>
-                    <h3 className="timeline-role">{exp.role}</h3>
-                    <div className="timeline-org">{exp.company}</div>
+                    <h3>{exp.role}</h3>
+                    <p className="exp-company">{exp.company}</p>
                   </div>
-                  <div className="timeline-meta">
-                    <div>{exp.period}</div>
-                    <div>{exp.location}</div>
+                  <div className="exp-meta">
+                    <span>{exp.period}</span>
+                    <span>{exp.location}</span>
                   </div>
                 </div>
-                <ul className="timeline-bullets">
-                  {exp.bullets.map((bullet, idx) => (
-                    <li key={idx}>{bullet}</li>
+                <div className="skill-chips exp-tags">
+                  {exp.tags.map((tag) => (
+                    <span className="skill-chip" key={tag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <ul className="exp-bullets">
+                  {exp.bullets.map((b, idx) => (
+                    <li key={idx}>{b}</li>
                   ))}
                 </ul>
               </article>
@@ -242,52 +314,107 @@ function App() {
         </div>
       </section>
 
-      <section id="awards" className="section-band">
-        <div className="section-inner">
-          <h2 className="section-heading">Honors &amp; Awards</h2>
+      <section id="awards" className="section alt-bg">
+        <div className="container">
+          <h2 className="section-title">Honors &amp; Awards</h2>
           <div className="two-col-grid">
-            {awardsData.map(award => (
-              <article className="info-card" key={award.title}>
-                <div className="info-meta">{award.year}</div>
-                <h3>{award.title}</h3>
-                <p className="info-text">{award.detail}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="education" className="section-band alt">
-        <div className="section-inner">
-          <h2 className="section-heading">Education</h2>
-          <div className="two-col-grid">
-            {educationData.map(edu => (
-              <article className="info-card" key={edu.degree}>
-                <div className="info-meta">
-                  {edu.period} · {edu.location}
+            {awardsData.map((award) => (
+              <article className="card" key={award.title}>
+                <div className="award-top">
+                  <span className="badge-year">{award.year}</span>
+                  <span className="award-metric">{award.metric}</span>
                 </div>
-                <h3>{edu.degree}</h3>
-                <p className="info-text">
-                  <strong>{edu.school}</strong>
-                </p>
-                <p className="info-text">{edu.note}</p>
+                <h3>{award.title}</h3>
+                <p className="muted-text">{award.detail}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="skills" className="section-band">
-        <div className="section-inner">
-          <h2 className="section-heading">Technical Skills</h2>
-          <div className="skills-grid">
-            {skillsData.map(group => (
-              <article className="skill-card" key={group.group}>
+      <section id="projects" className="section">
+        <div className="container">
+          <h2 className="section-title">Selected Open-Source Projects</h2>
+          <div className="filter-row">
+            {PROJECT_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`mini-pill btn-toggle ${
+                  activeCategory === cat ? "is-selected" : ""
+                }`}
+                onClick={() => setActiveCategory(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+          <div className="three-col-grid">
+            {filteredProjects.map((proj) => (
+              <article className="card project-card" key={proj.name}>
+                <img
+                  src={imgSrc(proj.image)}
+                  alt={proj.name}
+                  className="project-thumb"
+                />
+                <span className="project-tag">{proj.tag}</span>
+                <h3>{proj.name}</h3>
+                <p className="muted-text">{proj.description}</p>
+                <div className="pub-actions">
+                  <a
+                    href={proj.repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mini-pill"
+                  >
+                    Code
+                  </a>
+                  {proj.page && (
+                    <a
+                      href={proj.page}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mini-pill"
+                    >
+                      Live Site
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="education" className="section alt-bg">
+        <div className="container">
+          <h2 className="section-title">Education</h2>
+          <div className="two-col-grid">
+            {educationData.map((edu) => (
+              <article className="card" key={edu.degree}>
+                <span className="badge-year">{edu.period}</span>
+                <h3>{edu.degree}</h3>
+                <p className="exp-company">{edu.school}</p>
+                <p className="muted-text">
+                  {edu.location} · {edu.note}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="skills" className="section">
+        <div className="container">
+          <h2 className="section-title">Technical Skills</h2>
+          <div className="three-col-grid">
+            {skillsData.map((group) => (
+              <article className="card" key={group.group}>
                 <h3>{group.group}</h3>
-                <div className="skill-pills">
-                  {group.items.map(skill => (
-                    <span className="skill-pill" key={skill}>
-                      {skill}
+                <div className="skill-chips">
+                  {group.items.map((item) => (
+                    <span className="skill-chip" key={item}>
+                      {item}
                     </span>
                   ))}
                 </div>
@@ -298,28 +425,34 @@ function App() {
       </section>
 
       <footer className="site-footer">
-        <div>
-          <strong>{profileData.name}</strong> ({profileData.handle}) ·{" "}
-          <a href={`mailto:${profileData.email}`}>{profileData.email}</a> ·{" "}
-          <a
-            href={profileData.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            LinkedIn
-          </a>{" "}
-          ·{" "}
-          <a
-            href={profileData.github}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub
-          </a>
-        </div>
-        <div>
-          Academic researcher &amp; engineering portfolio styled after Jon
-          Barron &amp; Nerfies project pages.
+        <div className="container">
+          <p>
+            <strong>{profileData.name}</strong> ({profileData.handle}) ·{" "}
+            <a href={`mailto:${profileData.email}`}>{profileData.email}</a> ·{" "}
+            <a
+              href={profileData.github}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </a>{" "}
+            ·{" "}
+            <a
+              href={profileData.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              LinkedIn
+            </a>{" "}
+            ·{" "}
+            <a
+              href={ai4eFeature.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              AI4E
+            </a>
+          </p>
         </div>
       </footer>
     </div>
