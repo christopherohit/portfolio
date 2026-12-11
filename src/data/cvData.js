@@ -22,7 +22,7 @@ export const educationData = [
     school: "University of Information Technology, VNU-HCM",
     period: "Jul 2023 - Dec 2025",
     location: "Ho Chi Minh City",
-    note:  "Graduate research in deep learning, computer vision, and generative multimodal synthesis."
+    note: "Graduate research in deep learning, computer vision, and generative multimodal synthesis."
   },
   {
     degree: "B.S., Information Technology (Minor: Computer Science)",
