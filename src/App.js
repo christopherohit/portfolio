@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, {useEffect, useState} from "react";
 import "./App.scss";
 import {
   profileData,
@@ -9,22 +9,22 @@ import {
   awardsData,
   publicationsData,
   projectsData,
-  skillsData,
+  skillsData
 } from "./data/cvData";
 
-const imgSrc = (relPath) => `${process.env.PUBLIC_URL || ""}${relPath}`;
+const imgSrc = relPath => `${process.env.PUBLIC_URL || ""}${relPath}`;
 
 const THEMES = [
-  { id: "light", label: "Light" },
-  { id: "dark", label: "Dark" },
-  { id: "ocean", label: "Ocean" },
+  {id: "light", label: "Light"},
+  {id: "dark", label: "Dark"},
+  {id: "ocean", label: "Ocean"}
 ];
 
 const PROJECT_CATEGORIES = [
   "All",
   "3DGS & Audio",
   "Computer Vision",
-  "LLM & Education",
+  "LLM & Education"
 ];
 
 function App() {
@@ -47,14 +47,14 @@ function App() {
     }
   }, [theme]);
 
-  const toggleBibtex = (id) => {
-    setOpenBibtex((prev) => ({ ...prev, [id]: !prev[id] }));
+  const toggleBibtex = id => {
+    setOpenBibtex(prev => ({...prev, [id]: !prev[id]}));
   };
 
   const filteredProjects =
     activeCategory === "All"
       ? projectsData
-      : projectsData.filter((proj) => proj.category === activeCategory);
+      : projectsData.filter(proj => proj.category === activeCategory);
 
   return (
     <div className="academic-site">
@@ -79,7 +79,7 @@ function App() {
               role="group"
               aria-label="Theme switcher"
             >
-              {THEMES.map((t) => (
+              {THEMES.map(t => (
                 <button
                   key={t.id}
                   type="button"
@@ -150,7 +150,7 @@ function App() {
           </div>
 
           <div className="metrics-row">
-            {profileData.highlights.map((item) => (
+            {profileData.highlights.map(item => (
               <div className="metric-box" key={item.label}>
                 <span className="metric-value">{item.value}</span>
                 <span className="metric-label">{item.label}</span>
@@ -164,7 +164,7 @@ function App() {
         <div className="container">
           <h2 className="section-title">Research &amp; Engineering Focus</h2>
           <div className="two-col-grid">
-            {researchPillars.map((pillar) => (
+            {researchPillars.map(pillar => (
               <article className="card" key={pillar.title}>
                 <h3>{pillar.title}</h3>
                 <p className="muted-text">{pillar.detail}</p>
@@ -185,7 +185,7 @@ function App() {
                 <p className="pub-venue">{ai4eFeature.subtitle}</p>
               </div>
               <div className="ai4e-metrics">
-                {ai4eFeature.metrics.map((m) => (
+                {ai4eFeature.metrics.map(m => (
                   <span className="skill-chip" key={m}>
                     {m}
                   </span>
@@ -231,7 +231,7 @@ function App() {
         <div className="container">
           <h2 className="section-title">Selected Publications</h2>
           <div className="pub-list">
-            {publicationsData.map((pub) => (
+            {publicationsData.map(pub => (
               <article className="pub-item" key={pub.id}>
                 <div className="pub-thumb-wrap">
                   <img
@@ -246,7 +246,7 @@ function App() {
                   <p className="pub-venue">{pub.venue}</p>
                   <p className="pub-summary">{pub.summary}</p>
                   <div className="pub-actions">
-                    {pub.links.map((link) => (
+                    {pub.links.map(link => (
                       <a
                         key={link.label}
                         href={link.url}
@@ -281,7 +281,7 @@ function App() {
         <div className="container">
           <h2 className="section-title">Work Experience</h2>
           <div className="timeline">
-            {experienceData.map((exp) => (
+            {experienceData.map(exp => (
               <article
                 className="timeline-item card"
                 key={`${exp.company}-${exp.period}`}
@@ -297,7 +297,7 @@ function App() {
                   </div>
                 </div>
                 <div className="skill-chips exp-tags">
-                  {exp.tags.map((tag) => (
+                  {exp.tags.map(tag => (
                     <span className="skill-chip" key={tag}>
                       {tag}
                     </span>
@@ -318,7 +318,7 @@ function App() {
         <div className="container">
           <h2 className="section-title">Honors &amp; Awards</h2>
           <div className="two-col-grid">
-            {awardsData.map((award) => (
+            {awardsData.map(award => (
               <article className="card" key={award.title}>
                 <div className="award-top">
                   <span className="badge-year">{award.year}</span>
@@ -336,7 +336,7 @@ function App() {
         <div className="container">
           <h2 className="section-title">Selected Open-Source Projects</h2>
           <div className="filter-row">
-            {PROJECT_CATEGORIES.map((cat) => (
+            {PROJECT_CATEGORIES.map(cat => (
               <button
                 key={cat}
                 type="button"
@@ -350,7 +350,7 @@ function App() {
             ))}
           </div>
           <div className="three-col-grid">
-            {filteredProjects.map((proj) => (
+            {filteredProjects.map(proj => (
               <article className="card project-card" key={proj.name}>
                 <img
                   src={imgSrc(proj.image)}
@@ -390,7 +390,7 @@ function App() {
         <div className="container">
           <h2 className="section-title">Education</h2>
           <div className="two-col-grid">
-            {educationData.map((edu) => (
+            {educationData.map(edu => (
               <article className="card" key={edu.degree}>
                 <span className="badge-year">{edu.period}</span>
                 <h3>{edu.degree}</h3>
@@ -408,11 +408,11 @@ function App() {
         <div className="container">
           <h2 className="section-title">Technical Skills</h2>
           <div className="three-col-grid">
-            {skillsData.map((group) => (
+            {skillsData.map(group => (
               <article className="card" key={group.group}>
                 <h3>{group.group}</h3>
                 <div className="skill-chips">
-                  {group.items.map((item) => (
+                  {group.items.map(item => (
                     <span className="skill-chip" key={item}>
                       {item}
                     </span>
