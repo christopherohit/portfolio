@@ -1,26 +1,34 @@
-name: Check Format
+name: CI
+
 on:
   push:
+    branches:
+      - main
   pull_request:
     branches:
-      - master
+      - main
+  workflow_dispatch:
+
 jobs:
-  check-format:
+  check-format-and-build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout 🛎️
-        uses: actions/checkout@v2
-        with:
-          persist-credentials: false
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v3.8.1
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 18.x
+          node-version: "20"
+          cache: "npm"
 
-      - name: Install 🔧 # Install dependencies
-        run: |
-          npm install
+      - name: Install dependencies
+        run: npm ci || npm install
 
       - name: Check Format
-        run: |
-          npm run check-format
+        run: npm run check-format
+
+      - name: Build
+        env:
+          CI: false
+        run: npm run build
