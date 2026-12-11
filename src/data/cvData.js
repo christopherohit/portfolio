@@ -7,7 +7,8 @@ export const profileData = {
   email: "nhanht.18@grad.uit.edu.vn",
   linkedin: "https://www.linkedin.com/in/nhanht/",
   github: "https://github.com/christopherohit",
-  bio: "Senior AI Engineer (POC Lead) and AI Researcher with 6+ years of experience bridging enterprise Generative AI, LLM fine-tuning, and solution architecture with peer-reviewed computer vision and digital human synthesis research. Recipient of the SOMET 2022 Best Paper Award and Top 10 Products in AI Award 2022.",
+  bio:
+    "Senior AI Engineer (POC Lead) and AI Researcher with 6+ years of experience bridging enterprise Generative AI, LLM fine-tuning, and solution architecture with peer-reviewed computer vision and digital human synthesis research. Recipient of the SOMET 2022 Best Paper Award and Top 10 Products in AI Award 2022.",
   highlights: [
     {label: "Peer-Reviewed Papers", value: "4"},
     {label: "SOMET 2022", value: "Best Paper"},
@@ -22,7 +23,8 @@ export const educationData = [
     school: "University of Information Technology, VNU-HCM",
     period: "Jul 2023 - Dec 2025",
     location: "Ho Chi Minh City",
-    note: "Graduate research in deep learning, computer vision, and generative multimodal synthesis."
+    note:
+      "Graduate research in deep learning, computer vision, and generative multimodal synthesis."
   },
   {
     degree: "B.S., Information Technology (Minor: Computer Science)",
