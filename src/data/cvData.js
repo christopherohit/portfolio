@@ -43,16 +43,12 @@ export const ai4eFeature = {
   summary: "A community-driven Vietnamese interactive learning platform created to make AI concepts intuitive by letting learners see models work in real time. Covers foundational ML, Computer Vision, NLP/Transformers, and Generative Models across 35+ live interactive visualizations and 91 structured topics.",
   liveUrl: "https://christopherohit.github.io/ai4e/",
   repoUrl: "https://github.com/christopherohit/ai4e",
-  metrics: [
-    "35+ Interactive Visualizations",
-    "91 Topics",
-    "Astro + Native Viz"
-  ],
+  metrics: ["35+ Interactive Visualizations", "91 Topics", "Astro + Native Viz"],
   bibtex: `@misc{huynh2026ai4e,
   title={AI4E: Interactive Visual Learning Platform for Artificial Intelligence},
   author={Huynh, Nhan T.},
   year={2026},
-  howpublished={\url{https://christopherohit.github.io/ai4e/}},
+  howpublished={\\url{https://christopherohit.github.io/ai4e/}},
   note={Open-source community knowledge initiative}
 }`
 };
@@ -98,12 +94,7 @@ export const experienceData = [
     company: "Trusting Social",
     period: "Sep 2024 - Jun 2026",
     location: "Ho Chi Minh City",
-    tags: [
-      "LLMs",
-      "Fine-Tuning",
-      "Prompt Engineering",
-      "Latency Optimization"
-    ],
+    tags: ["LLMs", "Fine-Tuning", "Prompt Engineering", "Latency Optimization"],
     bullets: [
       "Designed advanced prompt-engineering strategies that improved the accuracy and reliability of the COLLIN EVO model.",
       "Fine-tuned LLMs for production tasks including call reflection and post-call compliance, improving output quality and consistency.",
@@ -265,7 +256,10 @@ export const publicationsData = [
     summary: "Proposes an improved Attention U-Net model integrating multi-scale contextual pooling for COVID-19 lung lesion segmentation on chest CT scans (99.61% accuracy, 80.43% precision).",
     links: [
       {label: "Paper (DOI)", url: "https://doi.org/10.3233/FAIA220288"},
-      {label: "IOS Press", url: "https://ebooks.iospress.nl/volumearticle/60837"},
+      {
+        label: "IOS Press",
+        url: "https://ebooks.iospress.nl/volumearticle/60837"
+      },
       {
         label: "Code (unet-lung-segmentation)",
         url: "https://github.com/christopherohit/unet-lung-segmentation"
