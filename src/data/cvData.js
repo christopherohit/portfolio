@@ -391,6 +391,45 @@ export const projectsData = [
   }
 ];
 
+export const ossContributionsData = [
+  {
+    repo: "huggingface/peft",
+    ref: "PR #4330 · Fixes #4290",
+    status: "Open PR (Approved Triage)",
+    summary:
+      "Fixed transformers v5 weight conversion for pre-4.52 Qwen2-VL / Qwen2.5-VL, LLaVA, and CLIP LoRA checkpoints by querying model-level conversion mappings and checking target model keys.",
+    url: "https://github.com/huggingface/peft/pull/4330",
+    tags: ["PyTorch", "Transformers v5", "LoRA"]
+  },
+  {
+    repo: "jesdga95/basalt",
+    ref: "PR #2642 (Merged) · PR #2660 (CI Green)",
+    status: "Merged + Open PR",
+    summary:
+      "Eliminated a 100% CPU busy-spin on unread socket bytes (418k -> 3 MSG_PEEK calls/s) and replaced select() with selectors.DefaultSelector to restore disconnect watching above fd 1024.",
+    url: "https://github.com/jesdga95/basalt/pull/2660",
+    tags: ["Python", "Systems", "Networking"]
+  },
+  {
+    repo: "vllm-project/vllm",
+    ref: "PR #74081",
+    status: "Open PR",
+    summary:
+      "Contributed serving-path optimization and regression verification to the vLLM high-throughput LLM inference engine.",
+    url: "https://github.com/vllm-project/vllm/pull/74081",
+    tags: ["vLLM", "LLM Serving", "Latency"]
+  },
+  {
+    repo: "sgl-project/sglang",
+    ref: "PR #57757",
+    status: "Open PR",
+    summary:
+      "Contributed bug fix and test verification to the SGLang structured LLM generation runtime.",
+    url: "https://github.com/sgl-project/sglang/pull/57757",
+    tags: ["SGLang", "Inference", "Python"]
+  }
+];
+
 export const skillsData = [
   {
     group: "AI & Generative AI",
