@@ -305,6 +305,16 @@ export const publicationsData = [
 
 export const projectsData = [
   {
+    name: "GitTimeline — Live Commit Choreography",
+    category: "LLM & Education",
+    tag: "Canvas2D · GitHub REST · Web Audio",
+    image: "/images/teaser-cad-ocr.jpg",
+    description:
+      "Standalone full-viewport web app that turns any public GitHub repository URL into an animated DAG performance with curved branches, merge rings, and narrative milestones.",
+    repo: "https://github.com/christopherohit/gittimeline",
+    page: "https://christopherohit.github.io/gittimeline/"
+  },
+  {
     name: "AI4E — Interactive AI Learning",
     category: "LLM & Education",
     tag: "Astro · Community Platform",
@@ -421,12 +431,12 @@ export const ossContributionsData = [
   },
   {
     repo: "sgl-project/sglang",
-    ref: "PR #57757",
-    status: "Open PR",
+    ref: "PR #57757 · Fixes #57729",
+    status: "Open PR (Under Review)",
     summary:
-      "Contributed bug fix and test verification to the SGLang structured LLM generation runtime.",
+      "Guarded negative SWA slots, eliminated 32-bit offset overflow and Triton constexpr(1) compilation issues for single-KV-head (TP=8) shuffle_5d_cache kernels, and added strided/single-head regression tests.",
     url: "https://github.com/sgl-project/sglang/pull/57757",
-    tags: ["SGLang", "Inference", "Python"]
+    tags: ["SGLang", "Triton", "KV Cache"]
   }
 ];
 
