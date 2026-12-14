@@ -1,1209 +1,471 @@
-import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
+import React, {useEffect, useMemo, useRef, useState} from "react";
 import {gitTimelineCatalog} from "../data/gitTimelineCatalog";
-import {
-  buildDagLayout,
-  buildTranscript,
-  fetchLiveGitHubRepo
-} from "./dagLayout";
+import {buildDagLayout} from "./dagLayout";
 import "./GitTimelineSection.scss";
 
-const SPEEDS = [0.5, 1, 2, 4];
+const GITTIMELINE_URL = "https://christopherohit.github.io/gittimeline/";
+const GITTIMELINE_SELECTION_URL =
+  "https://christopherohit.github.io/gittimeline/#selection";
+const GITTIMELINE_REPO_URL = "https://github.com/christopherohit/gittimeline";
 
-/** Mini real-topology SVG DAG sparkline for Selection Shelf cards */
-function RepoDagSparkline({commits, accent}) {
-  const preview = useMemo(() => {
-    const layout = buildDagLayout(commits);
-    const w = 240;
-    const h = 48;
-    const midY = h / 2;
-    const maxAbs = Math.max(layout.maxLaneAbs, 1);
-    const laneH = Math.min(12, (h / 2 - 7) / maxAbs);
-    const minX = layout.nodes.length ? layout.nodes[0].x : 0;
-    const maxX =
-      layout.nodes.length > 1
-        ? layout.nodes[layout.nodes.length - 1].x
-        : minX + 1;
-    const span = Math.max(maxX - minX, 1);
-    const mapX = x => 10 + ((x - minX) / span) * (w - 20);
-    const mapY = lane => midY + lane * laneH;
+const PREVIEW_IDS = ["Hybrid-3DGS", "ai4e", "CarInspectionDamage"];
 
-    return {
-      nodes: layout.nodes.map(n => ({
-        ...n,
-        sx: mapX(n.x),
-        sy: mapY(n.lane)
-      })),
-      edges: layout.edges.map(e => {
-        const a = layout.nodes[e.fromIndex];
-        const b = layout.nodes[e.toIndex];
-        return {
-          ...e,
-          x1: mapX(a.x),
-          y1: mapY(a.lane),
-          x2: mapX(b.x),
-          y2: mapY(b.lane)
-        };
-      })
-    };
-  }, [commits]);
-
-  return (
-    <svg
-      className="gt-sparkline"
-      viewBox="0 0 240 48"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      {preview.edges.map((e, idx) => {
-        const cx = (e.x1 + e.x2) / 2;
-        const d =
-          Math.abs(e.y1 - e.y2) < 0.5
-            ? `M ${e.x1} ${e.y1} L ${e.x2} ${e.y2}`
-            : `M ${e.x1} ${e.y1} C ${cx} ${e.y1}, ${cx} ${e.y2}, ${e.x2} ${e.y2}`;
-        return (
-          <path
-            key={idx}
-            d={d}
-            fill="none"
-            stroke={e.isMainEdge ? "#f5ebd6" : accent || e.color}
-            strokeOpacity={e.isMainEdge ? 0.72 : 0.65}
-            strokeWidth={e.isMainEdge ? 1.6 : 1.2}
-          />
-        );
-      })}
-      {preview.nodes.map(n => (
-        <circle
-          key={n.sha}
-          cx={n.sx}
-          cy={n.sy}
-          r={n.isMerge ? 3 : 1.7}
-          fill={
-            n.isMerge
-              ? "#0a0b0e"
-              : n.isMain
-              ? "#f5ebd6"
-              : accent || n.authorColor
-          }
-          stroke={n.isMerge ? "#f5ebd6" : "none"}
-          strokeWidth={n.isMerge ? 1.4 : 0}
-        />
-      ))}
-    </svg>
-  );
+function evalBezier(p0, p1, p2, p3, t) {
+  const u = 1 - t;
+  const tt = t * t;
+  const uu = u * u;
+  const uuu = uu * u;
+  const ttt = tt * t;
+  return {
+    x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
+    y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
+  };
 }
 
-function cubicPoint(p0, p1, p2, p3, t) {
-  const mt = 1 - t;
-  return (
-    mt * mt * mt * p0 +
-    3 * mt * mt * t * p1 +
-    3 * mt * t * t * p2 +
-    t * t * t * p3
-  );
+function drawPartialBezier(ctx, p0, p1, p2, p3, maxT, steps = 24) {
+  const n = Math.max(4, Math.ceil(steps * maxT));
+  ctx.beginPath();
+  ctx.moveTo(p0.x, p0.y);
+  for (let i = 1; i <= n; i += 1) {
+    const t = (i / n) * maxT;
+    const pt = evalBezier(p0, p1, p2, p3, t);
+    ctx.lineTo(pt.x, pt.y);
+  }
+  ctx.stroke();
 }
 
-export default function GitTimelineSection() {
-  const initialSelectionOpen =
-    typeof window !== "undefined" &&
-    window.location.hash.toLowerCase() === "#selection";
+function parseRepoSlug(raw) {
+  const cleaned = (raw || "")
+    .trim()
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, "")
+    .replace(/^github\.com\//i, "")
+    .replace(/[?#].*$/, "")
+    .replace(/\.git$/i, "")
+    .replace(/^\/+|\/+$/g, "");
+  const parts = cleaned.split("/").filter(Boolean);
+  if (parts.length < 2) return null;
+  return `${parts[0]}/${parts[1]}`;
+}
 
-  const [repos, setRepos] = useState(gitTimelineCatalog);
-  const [selectedRepoId, setSelectedRepoId] = useState(
-    gitTimelineCatalog[0].id
-  );
-  const [viewMode, setViewMode] = useState(
-    initialSelectionOpen ? "selection" : "stage"
-  );
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [speed, setSpeed] = useState(1);
-  const [autoCamera, setAutoCamera] = useState(true);
-  const [fitAll, setFitAll] = useState(false);
-  const [eventsOpen, setEventsOpen] = useState(false);
-  const [showAllCommits, setShowAllCommits] = useState(false);
-  const [playhead, setPlayhead] = useState(0);
-  const [hoveredNode, setHoveredNode] = useState(null);
-  const [liveInput, setLiveInput] = useState("");
-  const [liveLoading, setLiveLoading] = useState(false);
-  const [liveError, setLiveError] = useState("");
+function GitTimelineSection() {
+  const previewRepos = useMemo(() => {
+    const picked = PREVIEW_IDS.map(id =>
+      gitTimelineCatalog.find(r => r.id === id)
+    ).filter(Boolean);
+    return picked.length ? picked : gitTimelineCatalog.slice(0, 3);
+  }, []);
 
+  const [previewIdx, setPreviewIdx] = useState(0);
+  const [quickInput, setQuickInput] = useState("");
+  const [inputError, setInputError] = useState("");
   const canvasRef = useRef(null);
-  const stageWrapRef = useRef(null);
-  const cameraXRef = useRef(0);
-  const panOffsetRef = useRef(0);
-  const isDraggingRef = useRef(false);
-  const dragStartXRef = useRef(0);
-  const dragBasePanRef = useRef(0);
-  const screenNodesRef = useRef([]);
-  const playheadRef = useRef(0);
 
-  const activeRepo = useMemo(
-    () => repos.find(r => r.id === selectedRepoId) || repos[0],
-    [repos, selectedRepoId]
-  );
-
+  const activeRepo = previewRepos[previewIdx] || gitTimelineCatalog[0];
   const layout = useMemo(
-    () => buildDagLayout(activeRepo.commits || []),
+    () => buildDagLayout(activeRepo ? activeRepo.commits : []),
     [activeRepo]
   );
 
-  const maxIndex = Math.max(layout.nodes.length - 1, 0);
-  const activeIdx = Math.min(Math.floor(playhead), maxIndex);
-  const activeNode = layout.nodes[activeIdx] || null;
-
-  // Deep-link support for #selection or #gittimeline
   useEffect(() => {
-    const syncHash = () => {
-      const h = window.location.hash.toLowerCase();
-      if (h === "#selection") {
-        setViewMode("selection");
-        const el = document.getElementById("gittimeline");
-        if (el) el.scrollIntoView({behavior: "smooth"});
-      }
-    };
-    syncHash();
-    window.addEventListener("hashchange", syncHash);
-    return () => window.removeEventListener("hashchange", syncHash);
-  }, []);
-
-  // Reset playhead cleanly when switching repos
-  useEffect(() => {
-    const startIdx = Math.min(Math.floor(layout.nodes.length * 0.28), maxIndex);
-    playheadRef.current = startIdx;
-    setPlayhead(startIdx);
-    panOffsetRef.current = 0;
-    setHoveredNode(null);
-  }, [activeRepo.id, layout.nodes.length, maxIndex]);
-
-  // Smooth requestAnimationFrame playback loop
-  useEffect(() => {
-    if (viewMode !== "stage" || !isPlaying || maxIndex <= 0) return undefined;
-    let rafId = null;
-    let lastTs = null;
-    // Base pacing: ~1.8 commits/sec at 1x speed
-    const step = ts => {
-      if (lastTs !== null) {
-        const dt = Math.min((ts - lastTs) / 1000, 0.1);
-        const next = playheadRef.current + dt * 1.8 * speed;
-        if (next >= maxIndex) {
-          playheadRef.current = maxIndex;
-          setPlayhead(maxIndex);
-          setIsPlaying(false);
-          return;
-        }
-        playheadRef.current = next;
-        setPlayhead(next);
-      }
-      lastTs = ts;
-      rafId = window.requestAnimationFrame(step);
-    };
-    rafId = window.requestAnimationFrame(step);
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, [viewMode, isPlaying, speed, maxIndex]);
-
-  const jumpTo = useCallback(
-    idx => {
-      const clamped = Math.max(0, Math.min(idx, maxIndex));
-      playheadRef.current = clamped;
-      setPlayhead(clamped);
-    },
-    [maxIndex]
-  );
-
-  const togglePlay = useCallback(() => {
-    if (playheadRef.current >= maxIndex - 0.01) {
-      playheadRef.current = 0;
-      setPlayhead(0);
-      setIsPlaying(true);
-    } else {
-      setIsPlaying(prev => !prev);
-    }
-  }, [maxIndex]);
-
-  const stepEvent = useCallback(
-    dir => {
-      const evIndices = layout.events.map(e => e.index);
-      if (evIndices.length === 0) {
-        jumpTo(activeIdx + dir);
-        return;
-      }
-      if (dir > 0) {
-        const nextEv = evIndices.find(i => i > activeIdx);
-        jumpTo(nextEv !== undefined ? nextEv : maxIndex);
-      } else {
-        const prevEv = [...evIndices].reverse().find(i => i < activeIdx);
-        jumpTo(prevEv !== undefined ? prevEv : 0);
-      }
-    },
-    [layout.events, activeIdx, jumpTo, maxIndex]
-  );
-
-  // Canvas2D high-DPI DAG renderer
-  useEffect(() => {
-    if (viewMode !== "stage") return undefined;
     const canvas = canvasRef.current;
-    const wrap = stageWrapRef.current;
-    if (!canvas || !wrap) return undefined;
+    if (!canvas || !layout.nodes.length) return undefined;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
 
-    const draw = () => {
-      const rect = wrap.getBoundingClientRect();
-      const width = Math.max(320, Math.floor(rect.width));
-      const height = Math.max(290, Math.floor(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let rafId = 0;
+    let lastTs = 0;
+    let floatIndex = Math.min(4, Math.max(0, layout.nodes.length - 1));
+    let camX = layout.nodes[0].x + 120;
 
-      if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
+    const renderFrame = ts => {
+      const dt = lastTs ? Math.min(0.06, (ts - lastTs) / 1000) : 0.016;
+      lastTs = ts;
+
+      const maxIdx = Math.max(1, layout.nodes.length - 1);
+      floatIndex += dt * 2.1;
+      if (floatIndex >= maxIdx + 2.4) {
+        floatIndex = 0.2;
+        camX = layout.nodes[0].x + 100;
       }
 
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
+      const clampedFloat = Math.min(maxIdx, floatIndex);
+      const curIdx = Math.floor(clampedFloat);
+      const frac = clampedFloat - curIdx;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || 520;
+      const h = canvas.clientHeight || 320;
+      if (
+        canvas.width !== Math.floor(w * dpr) ||
+        canvas.height !== Math.floor(h * dpr)
+      ) {
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+      }
+
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // 1. Deep obsidian theatrical stage backdrop
-      const bgGrad = ctx.createRadialGradient(
-        width * 0.5,
-        height * 0.45,
-        20,
-        width * 0.5,
-        height * 0.5,
-        width * 0.75
+      // Deep obsidian stage background
+      const bg = ctx.createRadialGradient(
+        w * 0.52,
+        h * 0.48,
+        10,
+        w * 0.5,
+        h * 0.5,
+        w * 0.72
       );
-      bgGrad.addColorStop(0, "#12151e");
-      bgGrad.addColorStop(1, "#090a0e");
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, width, height);
+      bg.addColorStop(0, "#121a2a");
+      bg.addColorStop(0.65, "#0a0e16");
+      bg.addColorStop(1, "#06080d");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
 
-      const {nodes, edges, maxLaneAbs, totalWidth} = layout;
-      if (nodes.length === 0) {
-        ctx.restore();
-        return;
-      }
-
-      const centerY = height * 0.52;
-      const laneSpacing = Math.min(
-        46,
-        Math.max(26, (height * 0.34) / Math.max(maxLaneAbs, 1))
+      const nodes = layout.nodes;
+      const laneGap = Math.max(
+        34,
+        Math.min(54, (h * 0.34) / Math.max(1.3, layout.maxLaneAbs || 1))
       );
+      const curNode = nodes[curIdx];
+      const nextNode = nodes[Math.min(nodes.length - 1, curIdx + 1)];
+      const frontierX = curNode.x + (nextNode.x - curNode.x) * frac;
 
-      // Compute camera transform: either Fit All or Smooth Auto-Pan
-      const curIdxFloor = Math.min(Math.floor(playhead), nodes.length - 1);
-      const curIdxCeil = Math.min(curIdxFloor + 1, nodes.length - 1);
-      const frac = playhead - curIdxFloor;
-      const headWorldX =
-        nodes[curIdxFloor].x +
-        (nodes[curIdxCeil].x - nodes[curIdxFloor].x) * frac;
+      const targetCamX = frontierX - w * 0.14;
+      camX += (targetCamX - camX) * 0.08;
 
-      let scaleX = 1;
-      let offsetX = 0;
+      const toScreen = (wx, wy) => ({
+        x: wx - camX + w * 0.5,
+        y: wy + h * 0.5
+      });
 
-      if (fitAll) {
-        scaleX = Math.min(1.05, (width - 64) / Math.max(totalWidth, 1));
-        const drawnW = totalWidth * scaleX;
-        offsetX = (width - drawnW) / 2;
-      } else {
-        const targetCamX = Math.max(
-          0,
-          Math.min(headWorldX - width * 0.62, Math.max(0, totalWidth - width))
-        );
-        if (autoCamera && !isDraggingRef.current) {
-          cameraXRef.current += (targetCamX - cameraXRef.current) * 0.16;
-          panOffsetRef.current = 0;
-        }
-        const effectiveCam = Math.max(
-          -60,
-          Math.min(
-            cameraXRef.current + panOffsetRef.current,
-            Math.max(0, totalWidth - width + 60)
-          )
-        );
-        offsetX = -effectiveCam;
-      }
-
-      const toScreenX = wx => wx * scaleX + offsetX;
-      const toScreenY = lane => centerY + lane * laneSpacing;
-
-      // 2. Subtle horizontal stage rails & month markers
-      ctx.strokeStyle = "rgba(245, 235, 214, 0.045)";
+      // Subtle vertical frontier scanline
+      const pScan = toScreen(frontierX, 0);
+      const scanGrad = ctx.createLinearGradient(0, 18, 0, h - 38);
+      scanGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+      scanGrad.addColorStop(0.5, "rgba(56, 189, 248, 0.25)");
+      scanGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.strokeStyle = scanGrad;
       ctx.lineWidth = 1;
-      for (let l = -maxLaneAbs; l <= maxLaneAbs; l += 1) {
-        const y = toScreenY(l);
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-        ctx.stroke();
-      }
+      ctx.beginPath();
+      ctx.moveTo(pScan.x, 18);
+      ctx.lineTo(pScan.x, h - 38);
+      ctx.stroke();
 
-      // Month milestone ticks along bottom of stage
-      let lastMonth = "";
-      ctx.font = '500 10px "SFMono-Regular", ui-monospace, Menlo, monospace';
-      ctx.textAlign = "center";
-      nodes.forEach(n => {
-        if (n.monthShort && n.monthShort !== lastMonth) {
-          lastMonth = n.monthShort;
-          const sx = toScreenX(n.x);
-          if (sx > 28 && sx < width - 28) {
-            ctx.strokeStyle = "rgba(245, 235, 214, 0.06)";
-            ctx.beginPath();
-            ctx.moveTo(sx, 26);
-            ctx.lineTo(sx, height - 26);
-            ctx.stroke();
+      // Draw edges (side branches first, ivory trunk on top)
+      const sparks = [];
+      [false, true].forEach(onlyMain => {
+        layout.edges.forEach(edge => {
+          if (Boolean(edge.isMainEdge) !== onlyMain) return;
+          if (edge.toIndex > curIdx + 1) return;
 
-            ctx.fillStyle = "rgba(235, 228, 209, 0.36)";
-            ctx.fillText(n.monthShort, sx, height - 10);
+          const fn = nodes[edge.fromIndex];
+          const tn = nodes[edge.toIndex];
+          const p0 = toScreen(fn.x, fn.lane * laneGap);
+          const p3 = toScreen(tn.x, tn.lane * laneGap);
+          if (Math.max(p0.x, p3.x) < -80 || Math.min(p0.x, p3.x) > w + 80) {
+            return;
           }
-        }
-      });
 
-      // 3. Draw DAG edges (future ghost track + active glowing path + spark)
-      const drawEdgeCurve = (x1, y1, x2, y2, progress) => {
-        const cx = (x1 + x2) / 2;
-        if (progress >= 0.999) {
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          if (Math.abs(y1 - y2) < 0.5) {
-            ctx.lineTo(x2, y2);
+          const dx = Math.max(20, p3.x - p0.x);
+          const p1 = {x: p0.x + dx * 0.54, y: p0.y};
+          const p2 = {x: p3.x - dx * 0.54, y: p3.y};
+          const isArriving = edge.toIndex === curIdx + 1;
+          const tMax = isArriving ? Math.max(0.03, frac) : 1.0;
+
+          if (onlyMain) {
+            ctx.strokeStyle = "rgba(245, 235, 214, 0.22)";
+            ctx.lineWidth = 7.5;
+            ctx.lineCap = "round";
+            drawPartialBezier(ctx, p0, p1, p2, p3, tMax, 14);
+
+            ctx.strokeStyle = "rgba(245, 235, 214, 0.92)";
+            ctx.lineWidth = 2.6;
+            drawPartialBezier(ctx, p0, p1, p2, p3, tMax, 14);
           } else {
-            ctx.bezierCurveTo(cx, y1, cx, y2, x2, y2);
+            ctx.strokeStyle = edge.isMergeEdge
+              ? "rgba(148, 179, 208, 0.62)"
+              : "rgba(116, 140, 168, 0.46)";
+            ctx.lineWidth = 1.65;
+            ctx.lineCap = "round";
+            drawPartialBezier(ctx, p0, p1, p2, p3, tMax, 22);
           }
-          ctx.stroke();
-          return {px: x2, py: y2};
-        }
 
-        // Sample partial Bezier up to `progress`
-        const steps = 16;
-        ctx.beginPath();
-        ctx.moveTo(x1, y1);
-        let px = x1;
-        let py = y1;
-        for (let s = 1; s <= steps; s += 1) {
-          const t = (s / steps) * progress;
-          px = cubicPoint(x1, cx, cx, x2, t);
-          py = cubicPoint(y1, y1, y2, y2, t);
-          ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-        return {px, py};
-      };
-
-      const activeSparks = [];
-
-      edges.forEach(edge => {
-        const a = nodes[edge.fromIndex];
-        const b = nodes[edge.toIndex];
-        const x1 = toScreenX(a.x);
-        const y1 = toScreenY(a.lane);
-        const x2 = toScreenX(b.x);
-        const y2 = toScreenY(b.lane);
-        if (Math.max(x1, x2) < -40 || Math.min(x1, x2) > width + 40) return;
-
-        // Always render faint ghost track for full repository silhouette
-        ctx.save();
-        ctx.strokeStyle = edge.isMainEdge
-          ? "rgba(245, 235, 214, 0.12)"
-          : "rgba(148, 163, 184, 0.11)";
-        ctx.lineWidth = edge.isMainEdge ? 1.5 : 1.1;
-        ctx.setLineDash([4, 5]);
-        drawEdgeCurve(x1, y1, x2, y2, 1);
-        ctx.restore();
-
-        // Active lit portion up to current playhead
-        if (edge.toIndex <= curIdxFloor) {
-          ctx.save();
-          ctx.strokeStyle = edge.isMainEdge ? "#f5ebd6" : edge.color;
-          ctx.globalAlpha = edge.isMainEdge ? 0.92 : 0.8;
-          ctx.lineWidth = edge.isMainEdge ? 2.6 : 2.0;
-          if (edge.isMainEdge) {
-            ctx.shadowColor = "rgba(245, 235, 214, 0.32)";
-            ctx.shadowBlur = 8;
+          if (isArriving) {
+            sparks.push({p0, p1, p2, p3, t: tMax, node: tn});
           }
-          drawEdgeCurve(x1, y1, x2, y2, 1);
-          ctx.restore();
-        } else if (
-          edge.toIndex === curIdxCeil &&
-          edge.fromIndex <= curIdxFloor &&
-          frac > 0.01
-        ) {
-          ctx.save();
-          ctx.strokeStyle = edge.isMainEdge ? "#f5ebd6" : edge.color;
-          ctx.lineWidth = edge.isMainEdge ? 2.8 : 2.2;
-          ctx.shadowColor = edge.isMainEdge ? "#f5ebd6" : edge.color;
-          ctx.shadowBlur = 10;
-          const tip = drawEdgeCurve(x1, y1, x2, y2, frac);
-          ctx.restore();
-          activeSparks.push({
-            x: tip.px,
-            y: tip.py,
-            color: b.authorColor
-          });
-        }
+        });
       });
 
-      // 4. Draw commit nodes, merge rings, tags, and collect hit targets
-      const hitList = [];
-      nodes.forEach(node => {
-        const sx = toScreenX(node.x);
-        const sy = toScreenY(node.lane);
-        if (sx < -30 || sx > width + 30) return;
+      // Draw commit nodes & concentric merge rings
+      for (let i = 0; i <= curIdx; i += 1) {
+        const n = nodes[i];
+        const pt = toScreen(n.x, n.lane * laneGap);
+        if (pt.x < -60 || pt.x > w + 60) continue;
 
-        const isReached = node.index <= curIdxFloor;
-        const isCurrent = node.index === curIdxFloor;
-        const isHovered = hoveredNode && hoveredNode.index === node.index;
-
-        hitList.push({node, sx, sy});
-
-        if (!isReached) {
-          // Future ghost commit node
-          ctx.beginPath();
-          ctx.arc(sx, sy, node.isMerge ? 4.5 : 2.6, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(148, 163, 184, 0.22)";
-          ctx.fill();
-          return;
-        }
-
-        // Active commit glow for current head
-        if (isCurrent || isHovered) {
-          const halo = ctx.createRadialGradient(sx, sy, 2, sx, sy, 22);
-          halo.addColorStop(
-            0,
-            node.isMain ? "rgba(245, 235, 214, 0.55)" : `${node.authorColor}99`
+        if (n.isMerge) {
+          const outerR = Math.min(
+            20,
+            9 + Math.log2(Math.max(1, n.convergeCount) + 1) * 4.2
           );
-          halo.addColorStop(1, "rgba(0, 0, 0, 0)");
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(sx, sy, 22, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        if (node.isMerge) {
-          // Iconic sized Merge Ring with spoke indicators
-          const ringR = Math.min(
-            12,
-            7.5 + Math.log2(node.convergeCount + 1) * 1.8
+          const bloom = ctx.createRadialGradient(
+            pt.x,
+            pt.y,
+            1,
+            pt.x,
+            pt.y,
+            outerR * 1.8
           );
-          ctx.save();
+          bloom.addColorStop(0, "rgba(245, 235, 214, 0.34)");
+          bloom.addColorStop(1, "rgba(245, 235, 214, 0)");
+          ctx.fillStyle = bloom;
           ctx.beginPath();
-          ctx.arc(sx, sy, ringR, 0, Math.PI * 2);
-          ctx.fillStyle = "#0b0d12";
+          ctx.arc(pt.x, pt.y, outerR * 1.8, 0, Math.PI * 2);
           ctx.fill();
-          ctx.lineWidth = isCurrent ? 2.6 : 2.0;
-          ctx.strokeStyle = "#f5ebd6";
-          ctx.shadowColor = "rgba(245, 235, 214, 0.45)";
-          ctx.shadowBlur = isCurrent ? 12 : 5;
+
+          ctx.strokeStyle = "rgba(245, 235, 214, 0.72)";
+          ctx.lineWidth = 1.3;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, outerR, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Inner spoke ring
+          ctx.strokeStyle = "rgba(245, 235, 214, 0.92)";
+          ctx.lineWidth = 1.1;
           ctx.beginPath();
-          ctx.arc(sx, sy, ringR * 0.45, 0, Math.PI * 2);
-          ctx.fillStyle = node.authorColor;
-          ctx.fill();
-          ctx.restore();
+          ctx.arc(pt.x, pt.y, outerR * 0.6, 0, Math.PI * 2);
+          ctx.stroke();
 
-          // Show convergence annotation when current or hovered
-          if (isCurrent || isHovered) {
-            const label =
-              node.convergeCount === 1
-                ? "1 branch commit converges"
-                : `${node.convergeCount} commits converge`;
-            ctx.font =
-              '600 10px "SFMono-Regular", ui-monospace, Menlo, monospace';
-            const tw = ctx.measureText(label).width;
-            const bx = sx - tw / 2 - 7;
-            const by = sy - ringR - 26;
-            ctx.fillStyle = "rgba(17, 19, 24, 0.92)";
-            ctx.strokeStyle = "rgba(245, 235, 214, 0.35)";
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.roundRect(bx, by, tw + 14, 18, 9);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = "#f5ebd6";
+          ctx.fillStyle = "#f5ebd6";
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (curIdx - i <= 5 || n.convergeCount >= 3) {
+            ctx.font = '500 10px "JetBrains Mono", monospace';
             ctx.textAlign = "center";
-            ctx.fillText(label, sx, by + 12.5);
+            ctx.fillStyle = "rgba(245, 235, 214, 0.85)";
+            const lbl =
+              n.convergeCount >= 3
+                ? `${n.convergeCount} commits converge`
+                : `merge · ${n.convergeCount}`;
+            ctx.fillText(lbl, pt.x, pt.y - outerR - 6);
           }
         } else {
-          // Standard main or branch node
-          const r = isCurrent ? 6 : node.isMain ? 4.4 : 4.0;
+          ctx.fillStyle = n.authorColor;
           ctx.beginPath();
-          ctx.arc(sx, sy, r, 0, Math.PI * 2);
-          ctx.fillStyle = node.isMain ? "#f5ebd6" : node.authorColor;
+          ctx.arc(pt.x, pt.y, n.isMain ? 3.5 : 3.0, 0, Math.PI * 2);
           ctx.fill();
-          if (isCurrent || isHovered) {
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = "#0a0b0e";
-            ctx.stroke();
-          }
         }
+      }
 
-        // Tag pill above tagged commits
-        if (node.tags.length > 0) {
-          const tagText = node.tags[0];
-          ctx.font =
-            '600 10px "SFMono-Regular", ui-monospace, Menlo, monospace';
-          const tw = ctx.measureText(tagText).width;
-          ctx.fillStyle = "rgba(245, 158, 11, 0.18)";
-          ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
-          ctx.lineWidth = 1;
+      // Draw travelling glowing sparks
+      sparks.forEach(sp => {
+        const head = evalBezier(sp.p0, sp.p1, sp.p2, sp.p3, sp.t);
+        for (let k = 1; k <= 7; k += 1) {
+          const tt = Math.max(0, sp.t - k * 0.035);
+          const tp = evalBezier(sp.p0, sp.p1, sp.p2, sp.p3, tt);
+          ctx.fillStyle = sp.node.authorColor;
+          ctx.globalAlpha = (1 - k / 8) * 0.55;
           ctx.beginPath();
-          ctx.roundRect(sx - tw / 2 - 6, sy - 27, tw + 12, 16, 4);
+          ctx.arc(tp.x, tp.y, Math.max(1.2, 3.8 - k * 0.35), 0, Math.PI * 2);
           ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#fbbf24";
-          ctx.textAlign = "center";
-          ctx.fillText(tagText, sx, sy - 15.5);
         }
-      });
-
-      // 5. Draw moving contributor sparks along active incoming edge
-      activeSparks.forEach(sp => {
-        const sparkGlow = ctx.createRadialGradient(
-          sp.x,
-          sp.y,
+        ctx.globalAlpha = 1;
+        const halo = ctx.createRadialGradient(
+          head.x,
+          head.y,
           1,
-          sp.x,
-          sp.y,
-          14
+          head.x,
+          head.y,
+          15
         );
-        sparkGlow.addColorStop(0, "#ffffff");
-        sparkGlow.addColorStop(0.35, sp.color);
-        sparkGlow.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = sparkGlow;
+        halo.addColorStop(0, "#ffffff");
+        halo.addColorStop(0.38, sp.node.authorColor);
+        halo.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(sp.x, sp.y, 14, 0, Math.PI * 2);
+        ctx.arc(head.x, head.y, 15, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 3.4, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      screenNodesRef.current = hitList;
+      // Subtle floating header label inside canvas
+      ctx.font = '600 10px "JetBrains Mono", monospace';
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(245, 235, 214, 0.55)";
+      ctx.fillText(activeRepo.defaultBranch || "main", 16, h * 0.5 - 12);
+
       ctx.restore();
+      rafId = window.requestAnimationFrame(renderFrame);
     };
 
-    draw();
-    const ro =
-      typeof ResizeObserver !== "undefined" ? new ResizeObserver(draw) : null;
-    if (ro) ro.observe(wrap);
-    return () => {
-      if (ro) ro.disconnect();
-    };
-  }, [viewMode, layout, playhead, autoCamera, fitAll, hoveredNode]);
+    rafId = window.requestAnimationFrame(renderFrame);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [layout, activeRepo]);
 
-  // Pointer hover, click-to-jump, and drag-to-pan on the Canvas2D stage
-  const handleCanvasMouseMove = e => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-
-    if (isDraggingRef.current && !fitAll) {
-      const dx = e.clientX - dragStartXRef.current;
-      panOffsetRef.current = dragBasePanRef.current - dx;
-      setPlayhead(p => p + 0.000001 - 0.000001); // trigger redraw cleanly
-      return;
-    }
-
-    let closest = null;
-    let bestDist = 18;
-    screenNodesRef.current.forEach(item => {
-      const dist = Math.hypot(item.sx - mx, item.sy - my);
-      if (dist < bestDist) {
-        bestDist = dist;
-        closest = item;
-      }
-    });
-    setHoveredNode(
-      closest ? {...closest.node, sx: closest.sx, sy: closest.sy} : null
-    );
-  };
-
-  const handleCanvasMouseDown = e => {
-    if (hoveredNode) {
-      jumpTo(hoveredNode.index);
-      return;
-    }
-    if (!fitAll) {
-      isDraggingRef.current = true;
-      dragStartXRef.current = e.clientX;
-      dragBasePanRef.current = panOffsetRef.current;
-      setAutoCamera(false);
-    }
-  };
-
-  const handleCanvasMouseUp = () => {
-    isDraggingRef.current = false;
-  };
-
-  const handleSelectRepo = repoId => {
-    setSelectedRepoId(repoId);
-    setViewMode("stage");
-    setEventsOpen(false);
-    setIsPlaying(true);
-  };
-
-  const handleLoadLiveRepo = async e => {
+  const handleQuickLaunch = e => {
     e.preventDefault();
-    if (!liveInput.trim()) return;
-    setLiveLoading(true);
-    setLiveError("");
-    try {
-      const fetched = await fetchLiveGitHubRepo(liveInput);
-      setRepos(prev => {
-        const filtered = prev.filter(r => r.id !== fetched.id);
-        return [fetched, ...filtered];
-      });
-      setSelectedRepoId(fetched.id);
-      setViewMode("stage");
-      setIsPlaying(true);
-      setLiveInput("");
-    } catch (err) {
-      setLiveError(err.message || "Failed to load repository from GitHub.");
-    } finally {
-      setLiveLoading(false);
-    }
-  };
-
-  const handleDownloadTranscript = () => {
-    const text = buildTranscript(activeRepo, layout);
-    const blob = new Blob([text], {type: "text/plain;charset=utf-8"});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${activeRepo.repo}-gittimeline-transcript.txt`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
-  // Keyboard shortcuts when section is focused
-  const handleKeyDown = e => {
-    if (
-      e.target &&
-      (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")
-    ) {
+    setInputError("");
+    const trimmed = quickInput.trim();
+    if (!trimmed) {
+      window.open(GITTIMELINE_URL, "_blank", "noopener,noreferrer");
       return;
     }
-    if (e.key === " " && viewMode === "stage") {
-      e.preventDefault();
-      togglePlay();
-    } else if ((e.key === "e" || e.key === "E") && viewMode === "stage") {
-      e.preventDefault();
-      setEventsOpen(prev => !prev);
-    } else if (e.key === "ArrowRight" && viewMode === "stage") {
-      e.preventDefault();
-      setIsPlaying(false);
-      jumpTo(activeIdx + 1);
-    } else if (e.key === "ArrowLeft" && viewMode === "stage") {
-      e.preventDefault();
-      setIsPlaying(false);
-      jumpTo(activeIdx - 1);
+    const slug = parseRepoSlug(trimmed);
+    if (!slug) {
+      setInputError("Use https://github.com/owner/repo or owner/repo");
+      return;
     }
+    const targetUrl = `${GITTIMELINE_URL}?repo=${encodeURIComponent(slug)}`;
+    window.open(targetUrl, "_blank", "noopener,noreferrer");
   };
-
-  const drawerItems = useMemo(() => {
-    if (showAllCommits) {
-      return layout.nodes.map(n => ({
-        kind: n.tags.length
-          ? "Tag"
-          : n.isMerge
-          ? "Merge"
-          : n.isMain
-          ? "Main"
-          : "Branch",
-        index: n.index,
-        sha: n.sha,
-        dateLabel: n.dateLabel,
-        title: n.message,
-        meta: `@${n.author}`
-      }));
-    }
-    return layout.events;
-  }, [showAllCommits, layout.nodes, layout.events]);
 
   return (
-    <section
-      id="gittimeline"
-      className="section gt-section"
-      tabIndex={-1}
-      onKeyDown={handleKeyDown}
-    >
+    <section id="gittimeline" className="section alt-bg gt-showcase-section">
       <div className="container">
-        <div className="gt-heading-wrap">
-          <span className="gt-kicker">INTERACTIVE DAG VISUALIZER</span>
-          <h2 className="section-title gt-main-title">GitTimeline</h2>
-          <p className="gt-subtitle">
-            The repository is the score, the DAG is the stage, contributors are
-            the motion. Explore pre-built commit histories across my research
-            &amp; open-source repos — or visualize any public GitHub repository
-            live in the browser.
-          </p>
+        <div className="gt-showcase-header">
+          <div>
+            <span className="badge-year">Featured Interactive Tool</span>
+            <h2 className="section-title gt-showcase-title">GitTimeline</h2>
+          </div>
+          <a
+            href={GITTIMELINE_SELECTION_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mini-pill"
+          >
+            Curated Selection Shelf →
+          </a>
         </div>
 
-        <div className="gt-cinema-shell">
-          {/* Top Cinema Bar */}
-          <div className="gt-topbar">
-            <div className="gt-topbar-left">
-              <button
-                type="button"
-                className={`gt-ctrl-btn ${
-                  viewMode === "selection" ? "is-ivory" : ""
-                }`}
-                onClick={() => {
-                  setViewMode(prev =>
-                    prev === "selection" ? "stage" : "selection"
-                  );
-                  setEventsOpen(false);
-                }}
-              >
-                {viewMode === "selection" ? "← Back to Stage" : "← Selection"}
-              </button>
-              <span className="gt-brand-mark">GitTimeline</span>
-              <span className="gt-divider">/</span>
-              <span className="gt-repo-slug">{activeRepo.fullName}</span>
-              <span className="gt-span-pill">
-                {activeRepo.stats.commits} commits · {activeRepo.stats.merges}{" "}
-                merges
-              </span>
-            </div>
+        <article className="card gt-showcase-card">
+          {/* Left Column: Live Animated Preview Stage */}
+          <div className="gt-preview-col">
+            <a
+              href={`${GITTIMELINE_URL}?repo=${encodeURIComponent(
+                activeRepo.fullName
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="gt-preview-stage"
+              title={`Open ${activeRepo.fullName} full-screen in GitTimeline`}
+            >
+              <canvas
+                ref={canvasRef}
+                className="gt-preview-canvas"
+                aria-label={`Live animated commit DAG preview for ${activeRepo.fullName}`}
+              />
+              <div className="gt-preview-top-badge">
+                <span className="gt-live-dot" aria-hidden="true" />
+                <span>LIVE CANVAS PREVIEW</span>
+              </div>
+              <div className="gt-preview-bottom-bar">
+                <span className="gt-preview-repo">{activeRepo.fullName}</span>
+                <span className="gt-preview-cta">Play full-screen ↗</span>
+              </div>
+            </a>
 
-            <div className="gt-topbar-right">
-              {viewMode === "stage" && (
-                <>
-                  <button
-                    type="button"
-                    className={`gt-ctrl-btn ${fitAll ? "is-active" : ""}`}
-                    onClick={() => {
-                      setFitAll(prev => !prev);
-                      setAutoCamera(true);
-                    }}
-                    title="Toggle Fit All overview vs Auto-pan camera"
-                  >
-                    {fitAll ? "Fit All" : autoCamera ? "Auto-Cam" : "Free Pan"}
-                  </button>
-                  <button
-                    type="button"
-                    className={`gt-ctrl-btn ${eventsOpen ? "is-ivory" : ""}`}
-                    onClick={() => setEventsOpen(prev => !prev)}
-                  >
-                    Events (E)
-                  </button>
-                </>
-              )}
-              <a
-                className="gt-ctrl-btn"
-                href={activeRepo.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                GitHub ↗
-              </a>
+            <div
+              className="gt-preview-switcher"
+              role="group"
+              aria-label="Switch preview repository"
+            >
+              {previewRepos.map((repo, idx) => (
+                <button
+                  key={repo.id}
+                  type="button"
+                  className={`gt-preview-tab ${
+                    idx === previewIdx ? "is-active" : ""
+                  }`}
+                  onClick={() => setPreviewIdx(idx)}
+                >
+                  {repo.repo}
+                </button>
+              ))}
             </div>
           </div>
 
-          {viewMode === "selection" ? (
-            /* SELECTION SHELF MODE (#selection) */
-            <div className="gt-selection-view" id="selection">
-              <div className="gt-selection-header">
-                <div>
-                  <span className="gt-small-caps">
-                    SELECTION · READY TO WATCH
-                  </span>
-                  <h3 className="gt-selection-title">
-                    Pre-built Repository Snapshots
-                  </h3>
-                  <p className="gt-selection-desc">
-                    Compiled directly from real Git history — zero GitHub API
-                    calls required. Pick a project below or load any public
-                    repository live.
-                  </p>
-                </div>
-              </div>
+          {/* Right Column: Editorial Description + Quick-Launch Any GitHub URL */}
+          <div className="gt-info-col">
+            <p className="gt-info-kicker">A repo&apos;s history, played back</p>
+            <h3 className="gt-info-heading">
+              Paste any public GitHub URL and watch its commits perform live
+            </h3>
+            <p className="gt-info-body">
+              Built as a standalone full-viewport web app that reads public
+              GitHub repositories directly in your browser. First-parent commits
+              trace a luminous ivory spine while side branches peel smoothly
+              along cubic-Bezier arcs, contributor sparks race down edges, and
+              merges bloom into concentric convergence rings.
+            </p>
 
-              {/* Live public GitHub repo loader */}
-              <form className="gt-live-form" onSubmit={handleLoadLiveRepo}>
-                <input
-                  type="text"
-                  className="gt-live-input"
-                  value={liveInput}
-                  onChange={e => setLiveInput(e.target.value)}
-                  placeholder="Load any public GitHub repo (e.g. huggingface/peft or jesdga95/basalt)"
-                  aria-label="Public GitHub repository owner/repo"
-                />
-                <button
-                  type="submit"
-                  className="gt-ctrl-btn is-ivory"
-                  disabled={liveLoading}
-                >
-                  {liveLoading ? "Loading DAG..." : "Visualize Live →"}
-                </button>
-              </form>
-              <div className="gt-quick-examples">
-                <span>Try live:</span>
-                {[
-                  "huggingface/peft",
-                  "jesdga95/basalt",
-                  "christopherohit/KSE-2023"
-                ].map(sample => (
-                  <button
-                    key={sample}
-                    type="button"
-                    className="gt-sample-chip"
-                    onClick={() => setLiveInput(sample)}
-                  >
-                    {sample}
-                  </button>
-                ))}
-              </div>
-              {liveError && <p className="gt-live-error">{liveError}</p>}
-
-              {/* Pre-built Repository Cards */}
-              <div className="gt-shelf-grid">
-                {repos.map(repo => (
-                  <button
-                    key={repo.id}
-                    type="button"
-                    className={`gt-repo-card ${
-                      repo.id === activeRepo.id ? "is-selected" : ""
-                    }`}
-                    onClick={() => handleSelectRepo(repo.id)}
-                  >
-                    <div className="gt-repo-card-top">
-                      <span className="gt-lang-pill">{repo.language}</span>
-                      <span className="gt-range-text">{repo.dateRange}</span>
-                    </div>
-                    <h4 className="gt-repo-card-title">{repo.title}</h4>
-                    <p className="gt-repo-card-slug">{repo.fullName}</p>
-                    <p className="gt-repo-card-desc">{repo.tagline}</p>
-
-                    <RepoDagSparkline
-                      commits={repo.commits}
-                      accent={repo.accent}
-                    />
-
-                    <div className="gt-repo-card-footer">
-                      <span>
-                        {repo.stats.commits} commits · {repo.stats.merges}{" "}
-                        merges
-                      </span>
-                      <span className="gt-watch-cta">Watch DAG →</span>
-                    </div>
-                  </button>
-                ))}
-              </div>
+            <div className="gt-how-box">
+              <span className="gt-how-label">How it works</span>
+              <p className="gt-how-text">
+                Reconstructs the first-parent trunk, assigns balanced signed
+                branch lanes, resolves real branch tips &amp; release tags,
+                detects quiet dormancy spans, and choreographs playback with a
+                narrative Events drawer, contributor spotlighting, and optional
+                Web Audio ambient harmony.
+              </p>
             </div>
-          ) : (
-            /* STAGE PLAYBACK MODE */
-            <div className="gt-stage-container">
-              {/* Quick repo switcher strip */}
-              <div className="gt-quick-strip">
-                {repos.map(repo => (
-                  <button
-                    key={repo.id}
-                    type="button"
-                    className={`gt-repo-tab ${
-                      repo.id === activeRepo.id ? "is-active" : ""
-                    }`}
-                    onClick={() => handleSelectRepo(repo.id)}
-                  >
-                    <span
-                      className="gt-dot"
-                      style={{backgroundColor: repo.accent}}
-                    />
-                    {repo.repo}
-                  </button>
-                ))}
-              </div>
 
-              {/* Live Commit Ticker */}
-              {activeNode && (
-                <div className="gt-ticker">
-                  <span className="gt-sha-chip">{activeNode.sha}</span>
-                  <span
-                    className={`gt-kind-badge ${
-                      activeNode.isMerge
-                        ? "is-merge"
-                        : activeNode.tags.length
-                        ? "is-tag"
-                        : activeNode.isMain
-                        ? "is-main"
-                        : "is-branch"
-                    }`}
-                  >
-                    {activeNode.tags.length
-                      ? `TAG · ${activeNode.tags[0]}`
-                      : activeNode.isMerge
-                      ? `MERGE · ${activeNode.parentCount}P`
-                      : activeNode.isMain
-                      ? "MAIN"
-                      : "BRANCH"}
-                  </span>
-                  <span className="gt-ticker-msg">{activeNode.message}</span>
-                  <span className="gt-ticker-meta">
-                    <span
-                      className="gt-dot"
-                      style={{backgroundColor: activeNode.authorColor}}
-                    />
-                    @{activeNode.author} · {activeNode.dateLabel}
-                  </span>
-                </div>
-              )}
-
-              {/* Canvas2D Stage + Slide-Over Events Drawer */}
-              <div className="gt-canvas-wrap" ref={stageWrapRef}>
-                <canvas
-                  ref={canvasRef}
-                  className="gt-canvas"
-                  onMouseMove={handleCanvasMouseMove}
-                  onMouseDown={handleCanvasMouseDown}
-                  onMouseUp={handleCanvasMouseUp}
-                  onMouseLeave={() => {
-                    isDraggingRef.current = false;
-                    setHoveredNode(null);
-                  }}
-                />
-
-                {/* Legend overlay */}
-                <div className="gt-legend" aria-hidden="true">
-                  <span className="gt-legend-item">
-                    <span className="gt-legend-line is-ivory" /> First-parent
-                    trunk
-                  </span>
-                  <span className="gt-legend-item">
-                    <span className="gt-legend-ring" /> Merge ring
-                  </span>
-                  <span className="gt-legend-item">
-                    <span className="gt-legend-dot" /> Branch / spark
-                  </span>
-                </div>
-
-                {/* Hover Tooltip */}
-                {hoveredNode && (
-                  <div
-                    className="gt-tooltip"
-                    style={{
-                      left: `${Math.min(
-                        Math.max(hoveredNode.sx, 110),
-                        (stageWrapRef.current
-                          ? stageWrapRef.current.clientWidth
-                          : 700) - 140
-                      )}px`,
-                      top: `${Math.max(hoveredNode.sy - 68, 12)}px`
-                    }}
-                  >
-                    <div className="gt-tooltip-head">
-                      <code>{hoveredNode.sha}</code>
-                      <span>{hoveredNode.dateLabel}</span>
-                    </div>
-                    <div className="gt-tooltip-msg">{hoveredNode.message}</div>
-                    <div className="gt-tooltip-author">
-                      @{hoveredNode.author} · click to jump
-                    </div>
-                  </div>
-                )}
-
-                {/* Slide-over Events Drawer */}
-                {eventsOpen && (
-                  <div
-                    className="gt-events-drawer"
-                    role="dialog"
-                    aria-label="Repository timeline events"
-                  >
-                    <div className="gt-drawer-header">
-                      <div>
-                        <span className="gt-small-caps">EVENTS</span>
-                        <span className="gt-drawer-count">
-                          {drawerItems.length} entries
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        className="gt-ctrl-btn"
-                        onClick={() => setEventsOpen(false)}
-                      >
-                        ✕
-                      </button>
-                    </div>
-
-                    <div className="gt-drawer-controls">
-                      <label className="gt-checkbox-label">
-                        <input
-                          type="checkbox"
-                          checked={showAllCommits}
-                          onChange={e => setShowAllCommits(e.target.checked)}
-                        />
-                        Show every commit ({layout.nodes.length})
-                      </label>
-                      <button
-                        type="button"
-                        className="gt-link-btn"
-                        onClick={handleDownloadTranscript}
-                      >
-                        Download transcript
-                      </button>
-                    </div>
-
-                    <div className="gt-drawer-list">
-                      {drawerItems.map(item => (
-                        <button
-                          key={`${item.kind}-${item.index}`}
-                          type="button"
-                          className={`gt-event-row ${
-                            item.index === activeIdx ? "is-current" : ""
-                          }`}
-                          onClick={() => {
-                            jumpTo(item.index);
-                            setIsPlaying(false);
-                          }}
-                        >
-                          <div className="gt-event-top">
-                            <span
-                              className={`gt-event-pill is-${item.kind.toLowerCase()}`}
-                            >
-                              {item.kind}
-                            </span>
-                            <code className="gt-event-sha">{item.sha}</code>
-                            <span className="gt-event-date">
-                              {item.dateLabel}
-                            </span>
-                          </div>
-                          <div className="gt-event-title">{item.title}</div>
-                          <div className="gt-event-meta">{item.meta}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Bottom Transport & Scrubber Bar */}
-              <div className="gt-transport">
-                <div className="gt-date-readout">
-                  <span className="gt-small-caps">
-                    {activeNode ? activeNode.monthLabel : "READY"}
-                  </span>
-                  <span className="gt-counter">
-                    {activeIdx + 1} / {layout.nodes.length}
-                  </span>
-                </div>
-
-                {/* Scrubber with beat dots */}
-                <div className="gt-scrubber-wrap">
-                  <div className="gt-beat-track" aria-hidden="true">
-                    {layout.nodes.map(n => {
-                      const pct = maxIndex > 0 ? (n.index / maxIndex) * 100 : 0;
-                      if (
-                        !n.isMerge &&
-                        !n.tags.length &&
-                        layout.nodes.length > 35 &&
-                        n.index % 2 !== 0
-                      ) {
-                        return null;
-                      }
-                      return (
-                        <span
-                          key={n.sha}
-                          className={`gt-beat-dot ${
-                            n.isMerge || n.tags.length ? "is-major" : ""
-                          } ${n.index <= activeIdx ? "is-passed" : ""}`}
-                          style={{left: `${pct}%`}}
-                        />
-                      );
-                    })}
-                  </div>
-                  <input
-                    type="range"
-                    className="gt-scrubber"
-                    min={0}
-                    max={maxIndex}
-                    step={0.05}
-                    value={playhead}
-                    aria-label="Timeline playhead"
-                    onChange={e => {
-                      setIsPlaying(false);
-                      jumpTo(parseFloat(e.target.value));
-                    }}
-                  />
-                </div>
-
-                {/* Transport buttons + speed */}
-                <div className="gt-transport-controls">
-                  <button
-                    type="button"
-                    className="gt-ctrl-btn"
-                    title="Jump to start"
-                    onClick={() => {
-                      setIsPlaying(false);
-                      jumpTo(0);
-                    }}
-                  >
-                    |&lt;
-                  </button>
-                  <button
-                    type="button"
-                    className="gt-ctrl-btn"
-                    title="Previous event"
-                    onClick={() => {
-                      setIsPlaying(false);
-                      stepEvent(-1);
-                    }}
-                  >
-                    &lt;
-                  </button>
-                  <button
-                    type="button"
-                    className="gt-ctrl-btn is-ivory gt-play-btn"
-                    onClick={togglePlay}
-                  >
-                    {isPlaying ? "Pause" : "Play"}
-                  </button>
-                  <button
-                    type="button"
-                    className="gt-ctrl-btn"
-                    title="Next event"
-                    onClick={() => {
-                      setIsPlaying(false);
-                      stepEvent(1);
-                    }}
-                  >
-                    &gt;
-                  </button>
-                  <button
-                    type="button"
-                    className="gt-ctrl-btn"
-                    title="Jump to latest"
-                    onClick={() => {
-                      setIsPlaying(false);
-                      jumpTo(maxIndex);
-                    }}
-                  >
-                    &gt;|
-                  </button>
-
-                  <div
-                    className="gt-speed-group"
-                    role="group"
-                    aria-label="Playback speed"
-                  >
-                    {SPEEDS.map(s => (
-                      <button
-                        key={s}
-                        type="button"
-                        className={`gt-speed-btn ${
-                          speed === s ? "is-active" : ""
-                        }`}
-                        onClick={() => setSpeed(s)}
-                      >
-                        {s}×
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            <div className="skill-chips gt-tech-row">
+              <span className="skill-chip">Canvas2D</span>
+              <span className="skill-chip">GitHub REST API</span>
+              <span className="skill-chip">DAG Choreography</span>
+              <span className="skill-chip">Web Audio API</span>
+              <span className="skill-chip">Zero-Backend</span>
             </div>
-          )}
-        </div>
+
+            <form className="gt-quick-launch" onSubmit={handleQuickLaunch}>
+              <label htmlFor="gt-portfolio-url" className="sr-only">
+                Paste any GitHub repository URL to open in GitTimeline
+              </label>
+              <input
+                id="gt-portfolio-url"
+                type="text"
+                className="gt-quick-input"
+                value={quickInput}
+                onChange={e => {
+                  setQuickInput(e.target.value);
+                  setInputError("");
+                }}
+                placeholder="Paste any GitHub URL (e.g. github.com/owner/repo)"
+                spellCheck="false"
+              />
+              <button type="submit" className="gt-quick-submit">
+                Play ↗
+              </button>
+            </form>
+            {inputError && <p className="gt-quick-error">{inputError}</p>}
+
+            <div className="pub-actions gt-main-actions">
+              <a
+                href={GITTIMELINE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pill-btn"
+              >
+                Open GitTimeline →
+              </a>
+              <a
+                href={GITTIMELINE_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pill-btn secondary"
+              >
+                Source →
+              </a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
   );
 }
+
+export default GitTimelineSection;
