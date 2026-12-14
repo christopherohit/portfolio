@@ -329,6 +329,7 @@ a:hover {
 
 .section {
   padding: 3rem 0;
+  scroll-margin-top: 68px;
 }
 
 .alt-bg {
@@ -386,6 +387,39 @@ a:hover {
   display: flex;
   gap: 0.45rem;
   flex-wrap: wrap;
+}
+
+.oss-block {
+  margin-top: 1.75rem;
+}
+
+.oss-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.2rem;
+}
+
+@media (max-width: 720px) {
+  .oss-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.oss-subheading {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  text-align: center;
+  color: var(--heading);
+}
+
+.oss-card h3 {
+  font-size: 1.02rem;
+  margin-bottom: 0.35rem;
+}
+
+.oss-tags {
+  margin-top: 0.7rem;
 }
 
 .badge-year {

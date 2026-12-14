@@ -1,9 +1,11 @@
 import React, {useEffect, useState} from "react";
 import "./App.scss";
+import GitTimelineSection from "./components/GitTimelineSection";
 import {
   profileData,
   researchPillars,
   ai4eFeature,
+  ossContributionsData,
   educationData,
   experienceData,
   awardsData,
@@ -66,6 +68,7 @@ function App() {
           <div className="nav-right">
             <div className="nav-links">
               <a href="#focus">Focus</a>
+              <a href="#gittimeline">GitTimeline</a>
               <a href="#ai4e">AI4E</a>
               <a href="#publications">Publications</a>
               <a href="#experience">Experience</a>
@@ -125,6 +128,9 @@ function App() {
                   rel="noopener noreferrer"
                 >
                   GitHub
+                </a>
+                <a className="pill-btn secondary" href="#gittimeline">
+                  GitTimeline
                 </a>
                 <a className="pill-btn secondary" href="#ai4e">
                   AI4E Hub
@@ -224,8 +230,43 @@ function App() {
               </pre>
             )}
           </article>
+
+          <div className="oss-block">
+            <h3 className="oss-subheading">
+              Selected Open-Source Contributions
+            </h3>
+            <div className="oss-grid">
+              {ossContributionsData.map(item => (
+                <article className="card oss-card" key={item.repo}>
+                  <div className="award-top">
+                    <span className="badge-year">{item.status}</span>
+                    <span className="award-metric">{item.ref}</span>
+                  </div>
+                  <h3>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {item.repo} ↗
+                    </a>
+                  </h3>
+                  <p className="muted-text">{item.summary}</p>
+                  <div className="skill-chips oss-tags">
+                    {item.tags.map(tag => (
+                      <span className="skill-chip" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
+
+      <GitTimelineSection />
 
       <section id="publications" className="section alt-bg">
         <div className="container">
