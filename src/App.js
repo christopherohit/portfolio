@@ -129,6 +129,16 @@ function App() {
                 >
                   GitHub
                 </a>
+                {profileData.kaggle && (
+                  <a
+                    className="pill-btn"
+                    href={profileData.kaggle}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Kaggle
+                  </a>
+                )}
                 <a className="pill-btn secondary" href="#gittimeline">
                   GitTimeline
                 </a>

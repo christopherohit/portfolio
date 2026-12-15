@@ -7,6 +7,7 @@ export const profileData = {
   email: "nhanht.18@grad.uit.edu.vn",
   linkedin: "https://www.linkedin.com/in/nhanht/",
   github: "https://github.com/christopherohit",
+  kaggle: "https://www.kaggle.com/hendrichscullen",
   avatar: "/images/avatar.jpg",
   bio: "Senior Artificial Intelligence Engineer (POC Lead) and AI Researcher with 6+ years of experience turning Generative AI, LLM fine-tuning, 3D Gaussian Splatting, and Computer Vision research into scalable enterprise systems. Recipient of the SOMET 2022 Best Paper Award and Top 10 Products in AI Award 2022, and creator of AI4E.",
   highlights: [
@@ -228,6 +229,10 @@ export const publicationsData = [
         url: "https://github.com/christopherohit/CarInspectionDamage"
       },
       {
+        label: "Kaggle Dataset v2.0 (10.0/10)",
+        url: "https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection"
+      },
+      {
         label: "Project Page",
         url: "https://christopherohit.github.io/CarInspectionDamage/"
       }
@@ -259,6 +264,14 @@ export const publicationsData = [
       {
         label: "Code (KSE-2023)",
         url: "https://github.com/christopherohit/KSE-2023"
+      },
+      {
+        label: "Kaggle Dataset v2.0 (10.0/10)",
+        url: "https://www.kaggle.com/datasets/hendrichscullen/vehide-dataset-automatic-vehicle-damage-detection"
+      },
+      {
+        label: "YOLO11s-Seg Baseline",
+        url: "https://www.kaggle.com/code/hendrichscullen/vehide-v2-complete-eda-coco-masks-yolo11-seg-b"
       }
     ],
     bibtex: `@inproceedings{huynh2023vehide,
@@ -304,6 +317,16 @@ export const publicationsData = [
 ];
 
 export const projectsData = [
+  {
+    name: "Kaggle Grandmaster Lab — Datasets & Benchmarks",
+    category: "LLM & Education",
+    tag: "Kaggle · VehiDE v2 · LLM Forensics · C++20",
+    image: "/images/teaser-car-damage.jpg",
+    description:
+      "Public GitHub ↔ Kaggle mirror uniting VehiDE v2.0 (10.0/10 Usability, 13,622 clean images, YOLO11s-seg benchmark), Name That LLM 18-Model Stylometry Suite, and Santa 2026 Algebraic Atlas.",
+    repo: "https://github.com/christopherohit/kaggle-grandmaster-lab",
+    page: "https://www.kaggle.com/hendrichscullen"
+  },
   {
     name: "GitTimeline — Live Commit Choreography",
     category: "LLM & Education",
@@ -404,20 +427,20 @@ export const projectsData = [
 export const ossContributionsData = [
   {
     repo: "jesdga95/basalt",
-    ref: "PR #2642 · PR #2660",
-    status: "2 PRs Merged",
+    ref: "PR #2642 · PR #2660 · PR #2760",
+    status: "2 Merged · 1 Open (CI Green)",
     summary:
-      "Paused hidden-tab Web Console redraws/transitions (#2642) and eliminated a 100% CPU busy-spin on unread socket bytes (418k -> 3 MSG_PEEK calls/s) by migrating _watch_client from select() to selectors.DefaultSelector (#2660).",
-    url: "https://github.com/jesdga95/basalt/pull/2660",
-    tags: ["Python", "Systems", "Web Perf"]
+      "Paused hidden-tab Web Console redraws (#2642), eliminated _watch_client busy-spin via selectors.DefaultSelector (#2660), and split wide-window BF16/Q8 window_gemm k8 across 4 column warps on Blackwell sm_120 (#2760).",
+    url: "https://github.com/jesdga95/basalt/pull/2760",
+    tags: ["CUDA", "Python", "Systems"]
   },
   {
     repo: "huggingface/peft",
-    ref: "PR #4330 · Fixes #4290",
-    status: "Open PR (Approved Triage)",
+    ref: "Issue #4290 · PR #4330 → #4333",
+    status: "Root-Cause Adopted",
     summary:
-      "Fixed transformers v5 weight conversion for pre-4.52 Qwen2-VL / Qwen2.5-VL, LLaVA, and CLIP LoRA checkpoints by querying model-level conversion mappings and checking target model keys.",
-    url: "https://github.com/huggingface/peft/pull/4330",
+      "Diagnosed transformers v5 weight conversion no-op for pre-4.52 Qwen2-VL/Qwen2.5-VL LoRA checkpoints; base_model.named_modules() target-key fix adopted into upstream PR #4333.",
+    url: "https://github.com/huggingface/peft/issues/4290",
     tags: ["PyTorch", "Transformers v5", "LoRA"]
   },
   {
