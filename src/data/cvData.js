@@ -435,6 +435,15 @@ export const ossContributionsData = [
     tags: ["CUDA", "Python", "Systems"]
   },
   {
+    repo: "Lynpoint/CyberVerse",
+    ref: "Issue #63 · PR #64",
+    status: "Merged",
+    summary:
+      "Diagnosed and fixed multimodal image message formatting in LiteLLMPlugin before calling litellm.acompletion(), verified with unit tests.",
+    url: "https://github.com/Lynpoint/CyberVerse/pull/64",
+    tags: ["Python", "LiteLLM", "Multimodal"]
+  },
+  {
     repo: "huggingface/peft",
     ref: "Issue #4290 · PR #4330 → #4333",
     status: "Root-Cause Adopted",
