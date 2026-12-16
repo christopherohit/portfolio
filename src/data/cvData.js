@@ -323,7 +323,7 @@ export const projectsData = [
     tag: "Kaggle · VehiDE v2 · LLM Forensics · C++20",
     image: "/images/teaser-car-damage.jpg",
     description:
-      "Public GitHub ↔ Kaggle mirror uniting VehiDE v2.0 (10.0/10 Usability, 13,622 clean images, YOLO11s-seg benchmark), Name That LLM 18-Model Stylometry Suite, and Santa 2026 Algebraic Atlas.",
+      "Public GitHub ↔ Kaggle mirror uniting 5 perfect 10.00/10 Kaggle Datasets & 5 verified Public Notebooks across VehiDE v2.0, Name That LLM Forensics, Santa 2026 C++20, Google QCC Quantum Verifier Atlas, and PLE/GGA Agent Harness Benchmarks.",
     repo: "https://github.com/christopherohit/kaggle-grandmaster-lab",
     page: "https://www.kaggle.com/hendrichscullen"
   },
@@ -428,7 +428,7 @@ export const ossContributionsData = [
   {
     repo: "jesdga95/basalt",
     ref: "PR #2642 · PR #2660 · PR #2760",
-    status: "2 Merged · 1 Open (CI Green)",
+    status: "3 PRs Merged",
     summary:
       "Paused hidden-tab Web Console redraws (#2642), eliminated _watch_client busy-spin via selectors.DefaultSelector (#2660), and split wide-window BF16/Q8 window_gemm k8 across 4 column warps on Blackwell sm_120 (#2760).",
     url: "https://github.com/jesdga95/basalt/pull/2760",
