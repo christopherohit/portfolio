@@ -9,7 +9,7 @@ export const profileData = {
   github: "https://github.com/christopherohit",
   kaggle: "https://www.kaggle.com/hendrichscullen",
   avatar: "/images/avatar.jpg",
-  bio: "Senior Artificial Intelligence Engineer (POC Lead) and AI Researcher with 6+ years of experience turning Generative AI, LLM fine-tuning, 3D Gaussian Splatting, and Computer Vision research into scalable enterprise systems. Recipient of the SOMET 2022 Best Paper Award and Top 10 Products in AI Award 2022, and creator of AI4E.",
+  bio: "I build language and vision systems for real-world use. My research asks how speech can drive a 3D face and how images can reveal vehicle damage. On AI4E, I explain the ideas behind these systems in Vietnamese.",
   highlights: [
     {label: "Peer-Reviewed Papers", value: "4"},
     {label: "SOMET 2022", value: "Best Paper"},
@@ -323,7 +323,7 @@ export const projectsData = [
     tag: "Kaggle · VehiDE v2 · LLM Forensics · C++20",
     image: "/images/teaser-car-damage.jpg",
     description:
-      "Public GitHub ↔ Kaggle mirror uniting 5 perfect 10.00/10 Kaggle Datasets & 5 verified Public Notebooks across VehiDE v2.0, Name That LLM Forensics, Santa 2026 C++20, Google QCC Quantum Verifier Atlas, and PLE/GGA Agent Harness Benchmarks.",
+      "Datasets and runnable notebooks for comparing models, from detecting vehicle damage to identifying which language model wrote a response.",
     repo: "https://github.com/christopherohit/kaggle-grandmaster-lab",
     page: "https://www.kaggle.com/hendrichscullen"
   },
@@ -333,7 +333,7 @@ export const projectsData = [
     tag: "Canvas2D · GitHub REST · Web Audio",
     image: "/images/teaser-cad-ocr.jpg",
     description:
-      "Standalone full-viewport web app that turns any public GitHub repository URL into an animated DAG performance with curved branches, merge rings, and narrative milestones.",
+      "Follow commits and merges on an animated timeline. Start with an example or paste the URL of a public GitHub repository.",
     repo: "https://github.com/christopherohit/gittimeline",
     page: "https://christopherohit.github.io/gittimeline/"
   },
@@ -343,7 +343,7 @@ export const projectsData = [
     tag: "Astro · Community Platform",
     image: "/images/teaser-cad-ocr.jpg",
     description:
-      "Open community blog & interactive AI visualization platform featuring 35+ live explainers across ML, CV, Transformers, and 3DGS.",
+      "Vietnamese-language guides to machine learning, with experiments you can run in the browser.",
     repo: "https://github.com/christopherohit/ai4e",
     page: "https://christopherohit.github.io/ai4e/"
   },
@@ -353,7 +353,7 @@ export const projectsData = [
     tag: "3DGS · Talking Head",
     image: "/images/teaser-talking-head.jpg",
     description:
-      "High-fidelity, speech-driven talking head synthesis free of visual artifacts using tri-plane encoding and 3D Gaussian Splatting.",
+      "Animate a 3D face from speech using tri-plane encoding and Gaussian splatting. The project site shows the method and its results.",
     repo: "https://github.com/christopherohit/Hybrid-3DGS",
     page: "https://christopherohit.github.io/Hybrid-3DGS/"
   },

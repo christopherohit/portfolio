@@ -72,6 +72,8 @@ function GitTimelineSection() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return undefined;
 
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = true;
     let rafId = 0;
     let lastTs = 0;
     let floatIndex = Math.min(4, Math.max(0, layout.nodes.length - 1));
@@ -299,11 +301,36 @@ function GitTimelineSection() {
       ctx.fillText(activeRepo.defaultBranch || "main", 16, h * 0.5 - 12);
 
       ctx.restore();
-      rafId = window.requestAnimationFrame(renderFrame);
+      if (!motion.matches && inView && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
     };
 
-    rafId = window.requestAnimationFrame(renderFrame);
-    return () => window.cancelAnimationFrame(rafId);
+    const syncPlayback = () => {
+      window.cancelAnimationFrame(rafId);
+      lastTs = 0;
+      if (inView && !document.hidden)
+        rafId = window.requestAnimationFrame(renderFrame);
+    };
+    const observer =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            syncPlayback();
+          });
+    if (observer) observer.observe(canvas);
+    motion.addEventListener("change", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
+    window.addEventListener("resize", syncPlayback);
+    syncPlayback();
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (observer) observer.disconnect();
+      motion.removeEventListener("change", syncPlayback);
+      document.removeEventListener("visibilitychange", syncPlayback);
+      window.removeEventListener("resize", syncPlayback);
+    };
   }, [layout, activeRepo]);
 
   const handleQuickLaunch = e => {

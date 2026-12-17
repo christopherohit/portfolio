@@ -236,7 +236,8 @@ a:hover {
   font-size: 0.98rem;
   color: var(--text);
   margin: 0 0 1.35rem;
-  text-align: justify;
+  text-align: start;
+  max-width: 63ch;
 }
 
 .pill-row {
@@ -347,13 +348,13 @@ a:hover {
 
 .two-col-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 1.2rem;
 }
 
 .three-col-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 1.2rem;
 }
 
@@ -664,5 +665,180 @@ a:hover {
 
   .exp-meta {
     text-align: left;
+  }
+}
+
+/* Keep the three established palettes; controls inherit the current theme. */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 1rem;
+  z-index: 40;
+  padding: 0.6rem 1rem;
+  background: var(--card);
+  transform: translateY(-180%);
+}
+.skip-link:focus {
+  transform: none;
+}
+.academic-site :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.sections-toggle {
+  display: none;
+}
+.profile-links {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.65rem;
+}
+.profile-links a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.hero-actions .pill-btn,
+.project-card .mini-pill,
+.filter-row .mini-pill {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.project-intro,
+.project-results {
+  text-align: center;
+  color: var(--muted);
+}
+#projects .section-title {
+  margin-bottom: 0.4rem;
+}
+.project-intro {
+  margin: 0 auto 1.25rem;
+}
+.project-results {
+  font-size: 0.87rem;
+  margin: -0.5rem 0 1.25rem;
+}
+.project-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 0.6rem;
+  border-top: 3px solid var(--accent);
+}
+.project-card h3 {
+  font-size: 1.15rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.project-card .pub-actions {
+  margin-top: auto;
+}
+.project-field {
+  color: var(--accent-text);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.025em;
+}
+.theme-btn.is-active,
+.btn-toggle.is-selected {
+  background: var(--heading);
+  color: var(--bg);
+}
+.pub-body,
+.gt-preview-col,
+.gt-info-col {
+  min-width: 0;
+}
+@media (max-width: 62rem) {
+  .nav-inner {
+    flex-wrap: nowrap;
+    position: relative;
+    padding: 0.45rem 0.8rem;
+  }
+  .nav-right {
+    gap: 0.4rem;
+    flex-wrap: nowrap;
+  }
+  .sections-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--heading);
+    cursor: pointer;
+  }
+  .nav-links {
+    display: none;
+  }
+  .nav-links.is-open {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 0.5rem;
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    padding: 0.5rem 1rem;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    max-height: 65vh;
+    overflow-y: auto;
+  }
+  .nav-links a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+@media (max-width: 32rem) {
+  .nav-brand {
+    font-size: 0.95rem;
+  }
+  .nav-inner {
+    gap: 0.25rem;
+  }
+  .theme-btn {
+    padding: 0.3rem 0.35rem;
+    min-height: 32px;
+  }
+  .hero-section {
+    padding-top: 2rem;
+  }
+  .hero-title {
+    font-size: clamp(2rem, 9vw, 2.6rem);
+  }
+  .hero-avatar-card {
+    max-width: 17rem;
+    margin: 0 auto;
+  }
+  .section {
+    padding: 2rem 0;
+  }
+  .card,
+  .pub-item {
+    padding: 1rem;
+  }
+  .gt-preview-bottom-bar {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+  .academic-site *,
+  .academic-site *::before,
+  .academic-site *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
   }
 }
